@@ -87,3 +87,8 @@ git checkout -q main                                      # volver
 - Un orquestador que lance agentes, cuente intentos, tiempo y costo, y corte al agotar el presupuesto. Los límites están declarados; hacerlos cumplir queda fuera de la semilla.
 - El arnés del piloto comparativo de la sección 9. Esta semilla es la base B de ese diseño; no aporta resultados empíricos.
 - Verificación de cruces no estáticos (eventos, datos compartidos, configuración, carga dinámica). Se pueden declarar en el manifiesto, pero la herramienta solo observa imports relativos.
+
+## Licencia
+
+- **Código, esquemas, configuración y pruebas:** [MIT](LICENSE).
+- **Especificación y documentación** (`cosa/SPEC.md`, `README.md`, `AGENTS.md`, `docs/`, `cosa/roles/`, `contracts/`): [CC BY 4.0](LICENSE-docs). Se puede compartir y adaptar con atribución a Eduardo Leiva.
