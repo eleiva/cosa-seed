@@ -31,3 +31,16 @@ La especificación deja varios puntos libres o sin resolver. Esto es lo que elig
 - Que el verificador partió de una sesión separada con checkout limpio.
 - Intentos, tiempo y costo consumidos.
 - Cruces por eventos, datos compartidos, servicios o configuración.
+
+## Propuestas para COSA v0.2
+
+**Independencia del sistema de control de versiones.** La v0.1 habla de `base_commit` y de "commit candidato", y con eso ata el concepto a git sin necesitarlo. Lo que COSA requiere del control de versiones son cuatro operaciones:
+
+1. Resolver una referencia a una **revisión inmutable**.
+2. Ordenar las **revisiones posteriores** a una base hasta un candidato.
+3. Obtener el **conjunto de rutas cambiadas** entre dos revisiones.
+4. **Leer un archivo** tal como estaba en una revisión.
+
+Propuesta de texto: reemplazar "commit" por "revisión" en las secciones 5 a 8, renombrar `base_commit` a `base_revision` con un identificador opaco, y exigir que el sistema de control de versiones ofrezca esas operaciones, sin nombrar ninguno.
+
+La semilla ya está preparada: `tools/cosa/vcs.ts` define la interfaz `Vcs` con esas operaciones (más el listado de archivos versionados que usa `cosa secrets`) y `gitVcs` es la única implementación incluida. `cosa scope` no llama a git en ningún otro lugar, y `tools/cosa/tests/scope.test.ts` lo ejercita con un historial en memoria. En v0.1 el campo del paquete sigue llamándose `base_commit` y su esquema exige un SHA hexadecimal; cambiarlo es parte de la v0.2.

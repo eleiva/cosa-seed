@@ -79,8 +79,9 @@ git checkout -q main                                      # volver
 2. Escribir `cosa/index.yaml` con los dominios reales y un manifiesto por dominio.
 3. Ajustar `cosa/budgets.yaml` al modelo elegido y subir la versión del perfil.
 4. Si el código no es TypeScript o JavaScript, adaptar la detección de imports en `tools/cosa/validate.ts`. El resto de la herramienta no depende del lenguaje.
-5. Proteger en el hosting las rutas de `cosa/policy.yaml` (ramas protegidas, CODEOWNERS): la herramienta comprueba qué cambió, no quién lo cambió.
-6. Para adoptar COSA en una parte de un repositorio existente, declarar el resto en `perimeter.outside` del índice y registrar las infracciones heredadas en `cosa/exceptions.yaml`.
+5. Si no usás git, implementar la interfaz `Vcs` de `tools/cosa/vcs.ts` para tu sistema de control de versiones. Es el único lugar donde la herramienta habla con git.
+6. Proteger en el hosting las rutas de `cosa/policy.yaml` (ramas protegidas, CODEOWNERS): la herramienta comprueba qué cambió, no quién lo cambió.
+7. Para adoptar COSA en una parte de un repositorio existente, declarar el resto en `perimeter.outside` del índice y registrar las infracciones heredadas en `cosa/exceptions.yaml`.
 
 ## Qué no trae
 

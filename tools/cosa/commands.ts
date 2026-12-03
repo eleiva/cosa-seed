@@ -1,10 +1,10 @@
 // Comandos de descubrimiento (sección 2), presupuesto (4), alcance y seguridad (7).
-import { spawnSync } from "node:child_process";
 import { parse } from "yaml";
 import {
   PATHS, capabilityIndex, isFile, matchesAny, readText, readYaml, walk,
   type Check, type Index, type Manifest, type Package, type Policy, type Profile,
 } from "./model";
+import { gitVcs, type Vcs } from "./vcs";
 
 export interface Result { ok: boolean; lines: string[] }
 
@@ -129,50 +129,47 @@ export function context(root: string, id: string): Result {
 }
 
 // ---- scope ---------------------------------------------------------------
-function git(root: string, args: string[]): { ok: boolean; out: string } {
-  const r = spawnSync("git", args, { cwd: root, encoding: "utf8" });
-  return { ok: r.status === 0, out: (r.stdout ?? "").trim() };
-}
-
-export function scope(root: string, id: string | undefined, head = "HEAD"): Result {
+export function scope(root: string, id: string | undefined, head = "HEAD", vcs: Vcs = gitVcs(root)): Result {
   if (!id) return { ok: false, lines: ["Uso: cosa scope <ID-de-paquete> [--head <ref>]"] };
   const pkgPath = `${PATHS.packages}/${id}.yaml`;
   if (!isFile(root, pkgPath)) return { ok: false, lines: [`No existe ${pkgPath}`] };
-  const base = readYaml<Package>(root, pkgPath).base_commit;
+  const baseRef = readYaml<Package>(root, pkgPath).base_commit;
   const policy = readYaml<Policy>(root, PATHS.policy);
   const lines: string[] = [];
   const fail = (m: string): Result => ({ ok: false, lines: [...lines, `FALLA  ${m}`] });
 
-  if (!git(root, ["cat-file", "-e", `${base}^{commit}`]).ok) return fail(`base_commit ${base} no existe en este repositorio`);
-  if (!git(root, ["merge-base", "--is-ancestor", base, head]).ok) return fail(`${base} no es ancestro de ${head}`);
-  const commits = git(root, ["rev-list", "--reverse", "--ancestry-path", `${base}..${head}`]).out.split("\n").filter(Boolean);
-  if (commits.length === 0) return fail("No hay commits después de base_commit: el paquete no está congelado");
+  const base = vcs.resolve(baseRef);
+  if (!base) return fail(`base_commit ${baseRef} no existe en este repositorio`);
+  const candidate = vcs.resolve(head);
+  if (!candidate) return fail(`La revisión ${head} no existe`);
+  const revisions = vcs.revisionsAfter(base, candidate);
+  if (!revisions) return fail(`${baseRef} no es ancestro de ${head}`);
+  if (revisions.length === 0) return fail("No hay revisiones después de base_commit: el paquete no está congelado");
 
-  // 1. Commit de congelamiento: el primero después de la base.
-  const freeze = commits[0]!;
-  const freezeFiles = git(root, ["diff", "--name-only", base, freeze]).out.split("\n").filter(Boolean);
-  lines.push(`base         ${base.slice(0, 10)}`, `congelamiento ${freeze.slice(0, 10)}  (${freezeFiles.length} rutas)`, `candidato    ${git(root, ["rev-parse", head]).out.slice(0, 10)}`);
-  if (!freezeFiles.includes(pkgPath)) return fail(`El primer commit después de la base debe congelar ${pkgPath}`);
+  // 1. Revisión de congelamiento: la primera después de la base.
+  const freeze = revisions[0]!;
+  const freezeFiles = vcs.changedPaths(base, freeze);
+  lines.push(`base         ${base.slice(0, 10)}`, `congelamiento ${freeze.slice(0, 10)}  (${freezeFiles.length} rutas)`, `candidato    ${candidate.slice(0, 10)}`);
+  if (!freezeFiles.includes(pkgPath)) return fail(`La primera revisión después de la base debe congelar ${pkgPath}`);
   const badFreeze = freezeFiles.filter((f) => !matchesAny(policy.freeze_allow, f));
-  if (badFreeze.length) return fail(`El commit de congelamiento toca rutas fuera de freeze_allow: ${badFreeze.join(", ")}`);
+  if (badFreeze.length) return fail(`La revisión de congelamiento toca rutas fuera de freeze_allow: ${badFreeze.join(", ")}`);
 
   // 2. El paquete que manda es el congelado, no el del árbol de trabajo.
-  const frozen = parse(git(root, ["show", `${freeze}:${pkgPath}`]).out) as Package;
-  if (frozen.base_commit !== base) return fail("El paquete cambió su base_commit después de congelarse");
+  const frozenText = vcs.readAt(freeze, pkgPath);
+  if (frozenText === undefined) return fail(`No se pudo leer ${pkgPath} en la revisión de congelamiento`);
+  const frozen = parse(frozenText) as Package;
+  if (vcs.resolve(frozen.base_commit) !== base) return fail("El paquete cambió su base_commit después de congelarse");
 
   // 3. Parche del implementador: todo lo posterior al congelamiento.
-  const changed = new Set<string>();
-  for (const row of git(root, ["diff", "--name-status", "-M", freeze, head]).out.split("\n").filter(Boolean)) {
-    row.split("\t").slice(1).forEach((p) => changed.add(p)); // en renombres cuentan origen y destino
-  }
+  const changed = vcs.changedPaths(freeze, candidate);
   const violations: string[] = [];
-  for (const f of [...changed].sort()) {
+  for (const f of changed) {
     if (matchesAny(policy.protected, f)) violations.push(`${f}  (ruta protegida: oráculo, política o paquete)`);
     else if (!frozen.write_allowlist.includes(f)) violations.push(`${f}  (fuera de write_allowlist)`);
     else lines.push(`  ok   ${f}`);
   }
   if (violations.length) return { ok: false, lines: [...lines, ...violations.map((v) => `FALLA  ${v}`)] };
-  lines.push(changed.size ? "Alcance conforme." : "Paquete congelado, sin parche de implementación todavía.");
+  lines.push(changed.length ? "Alcance conforme." : "Paquete congelado, sin parche de implementación todavía.");
   return { ok: true, lines };
 }
 
@@ -186,9 +183,8 @@ const SECRET_PATTERNS: [string, RegExp][] = [
   ["token de Slack", /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/],
 ];
 
-export function secrets(root: string): Result {
-  const listed = git(root, ["ls-files"]);
-  const files = listed.ok && listed.out ? listed.out.split("\n") : walk(root, ".").map((f) => f.replace(/^\.\//, ""));
+export function secrets(root: string, vcs: Vcs = gitVcs(root)): Result {
+  const files = vcs.trackedFiles() ?? walk(root, ".").map((f) => f.replace(/^\.\//, ""));
   const lines: string[] = [];
   for (const f of files) {
     if (!isFile(root, f) || f === "bun.lock") continue;
