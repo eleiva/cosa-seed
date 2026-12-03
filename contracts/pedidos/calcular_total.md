@@ -7,21 +7,25 @@
 | Campo | Tipo | Regla |
 |---|---|---|
 | `subtotal` | entero | Centavos, mayor o igual a cero |
-| `codigoPromocion` | texto, opcional | Reservado. Todavía no se aplica |
+| `codigoPromocion` | texto, opcional | Se pasa sin interpretar a `promociones.calcular_descuento` |
+
+El segundo parámetro, `obtenerDescuento`, es el proveedor del descuento. Por defecto es la interfaz pública de `promociones.calcular_descuento`. El oráculo de aceptación lo sustituye para fijar el descuento de cada caso.
 
 ## Salida
 
-Entero en centavos: el `subtotal`, sin descuentos.
+Entero en centavos: `subtotal − descuento`.
 
 ## Invariantes
 
-- El resultado es igual a `subtotal`.
+- El resultado está siempre entre `0` y `subtotal`.
+- Este dominio no decide cuánto vale un descuento. Solo lo valida y lo aplica.
 
 ## Errores
 
 | Código | Condición |
 |---|---|
 | `SUBTOTAL_INVALIDO` | `subtotal` no es entero o es negativo |
+| `DESCUENTO_INVALIDO` | El descuento obtenido no es entero, es negativo o supera el subtotal |
 
 Los errores se lanzan como `ErrorCotizacion` con el campo `codigo`.
 

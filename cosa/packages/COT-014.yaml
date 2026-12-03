@@ -1,0 +1,59 @@
+id: COT-014
+revision: 1
+base_commit: 439ca855fa962b168b94db528fab68bb09b6d1ef
+goal: Aplicar un descuento válido antes de devolver el total de la cotización
+domain: pedidos.cotizacion
+capability: pedidos.cotizacion.calcular_total
+read_first:
+  - manifests/pedidos-cotizacion.yaml
+  - contracts/pedidos/calcular_total.md
+  - contracts/promociones/calcular_descuento.md
+write_allowlist:
+  - src/pedidos/cotizacion/total.ts
+  - tests/unit/pedidos/cotizacion/total.test.ts
+  - manifests/pedidos-cotizacion.yaml
+out_of_scope: [pagos, red, persistencia, cambios al contrato de promociones, cambios en pedidos.confirmacion]
+reuse:
+  decision: reutilizar
+  searched:
+    terms: [descuento, promoción, total]
+    domains: [pedidos, pedidos.cotizacion, pedidos.confirmacion, promociones]
+  candidates:
+    - capability: promociones.calcular_descuento
+      verdict: usar
+      reason: Su contrato ya devuelve el descuento en centavos para un subtotal y un código, sin errores ni efectos
+  note: >-
+    Invocar promociones.calcular_descuento mediante su interfaz pública, como valor por defecto
+    del segundo parámetro de calcularTotal, y declarar la dependencia en el manifiesto.
+contract:
+  input: Subtotal en centavos enteros no negativos y descuento en centavos, obtenido del proveedor de descuento
+  output: Subtotal menos descuento, en centavos enteros
+  errors: DESCUENTO_INVALIDO si el descuento es negativo, no es entero o supera el subtotal
+  effects: ninguno
+setup:
+  - bun install --frozen-lockfile
+preserve:
+  - Sin código promocional el total es el subtotal
+  - SUBTOTAL_INVALIDO para subtotales negativos o no enteros
+  - calcularTotal(entrada) sigue siendo invocable con un solo argumento (lo usa pedidos.confirmacion.confirmar)
+allowed_operations:
+  - leer los archivos de read_first y de write_allowlist
+  - editar las rutas de write_allowlist
+  - ejecutar los comandos de acceptance.commands
+acceptance:
+  oracle:
+    check: contract.cotizacion.total
+    note: La revisión fija es la del commit que congela este paquete
+  cases:
+    - {subtotal: 1000, discount: 250, returns: 750}
+    - {subtotal: 1000, discount: 1000, returns: 0}
+    - {subtotal: 1000, discount: 0, returns: 1000}
+    - {subtotal: 1000, discount: 1001, error: DESCUENTO_INVALIDO}
+    - {subtotal: 1000, discount: -1, error: DESCUENTO_INVALIDO}
+  ci_checks: [scope, manifests, contract.cotizacion.total, regression, security]
+  commands:
+    local: bun test tests/acceptance/pedidos/cotizacion/total.test.ts tests/unit/pedidos/cotizacion/total.test.ts
+    ci: bunx tsc --noEmit && bun run cosa validate && bun run cosa secrets && bun test && bun run cosa scope COT-014
+deliver: [parche, comprobaciones ejecutadas, resultados, límites alcanzados]
+budgets: economico@1
+stop_if: [contrato contradictorio, ruta adicional, dependencia no autorizada, límite agotado]
