@@ -1,0 +1,17 @@
+id: pedidos.confirmacion
+parent: pedidos
+owner: equipo-pedidos
+purpose: Confirmar un pedido a partir de una cotización válida
+excludes: [calcular importes, capturar pagos, definir reglas de descuento]
+roots: [src/pedidos/confirmacion]
+capabilities:
+  - id: pedidos.confirmacion.confirmar
+    summary: Confirma un pedido y devuelve su estado junto con el total cotizado
+    visibility: public
+    entrypoint: src/pedidos/confirmacion/confirmar.ts
+    contract: contracts/pedidos/confirmar.md
+    checks: [contract.confirmacion.confirmar]
+    dependencies:
+      - target: pedidos.cotizacion.calcular_total
+        kind: call
+        reason: Obtener el total a confirmar

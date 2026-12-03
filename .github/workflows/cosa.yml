@@ -1,0 +1,32 @@
+name: cosa
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  controles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # scope necesita el historial hasta base_commit
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: Construcción
+        run: bunx tsc --noEmit
+      - name: Estructura
+        run: bun run cosa validate
+      - name: Seguridad (mínimo)
+        run: bun run cosa secrets
+      - name: Contrato y regresión
+        run: bun test
+      - name: Alcance
+        # Convención: la rama de un paquete se llama cosa/<ID>, por ejemplo cosa/COT-014.
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'cosa/')
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bun run cosa scope "${HEAD_REF#cosa/}" --head "$HEAD_SHA"

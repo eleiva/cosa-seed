@@ -1,0 +1,21 @@
+# Perfiles de presupuesto versionados (sección 4). Son los defaults propuestos
+# por la especificación: cada piloto los sustituye antes de empezar y sube la versión.
+profiles:
+  economico:
+    version: 1
+    input_tokens_max: 12000        # contexto de entrada por llamada de implementación
+    window_fraction_max: 0.5       # y hasta esta fracción de la ventana efectiva
+    effective_window_tokens: null  # completar con la ventana del modelo elegido
+    editable_paths_max: 5
+    attempts_max: 3                # en total; dos de ellos de reparación
+    minutes_max: 30
+    usd_max: 2
+  referencia:
+    version: 1
+    input_tokens_max: 12000
+    window_fraction_max: 0.5
+    effective_window_tokens: null
+    editable_paths_max: 5
+    attempts_max: 3
+    minutes_max: 30
+    usd_max: 2

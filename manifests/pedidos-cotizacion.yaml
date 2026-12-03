@@ -1,0 +1,14 @@
+id: pedidos.cotizacion
+parent: pedidos
+owner: equipo-pedidos
+purpose: Calcular el total de una cotización
+excludes: [capturar pagos, confirmar pedidos, definir reglas de descuento]
+roots: [src/pedidos/cotizacion]
+capabilities:
+  - id: pedidos.cotizacion.calcular_total
+    summary: Calcula el importe final de una cotización en centavos
+    visibility: public
+    entrypoint: src/pedidos/cotizacion/total.ts
+    contract: contracts/pedidos/calcular_total.md
+    checks: [contract.cotizacion.total]
+    dependencies: []

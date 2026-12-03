@@ -1,0 +1,14 @@
+id: promociones
+parent: null
+owner: equipo-promociones
+purpose: Reglas de descuentos y códigos promocionales
+excludes: [calcular totales de pedidos, confirmar pedidos, capturar pagos]
+roots: [src/promociones]
+capabilities:
+  - id: promociones.calcular_descuento
+    summary: Devuelve el descuento en centavos que corresponde a un subtotal y un código promocional
+    visibility: public
+    entrypoint: src/promociones/calcular_descuento.ts
+    contract: contracts/promociones/calcular_descuento.md
+    checks: [contract.promociones.descuento]
+    dependencies: []

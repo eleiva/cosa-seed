@@ -1,0 +1,48 @@
+# Plantilla de paquete de trabajo (sección 6). Copiar a cosa/packages/<ID>.yaml.
+# Esquema: cosa/schemas/package.schema.json. Todo valor entre <> debe reemplazarse
+# por una referencia que exista y se ejecute en el repositorio.
+id: <PREFIJO-000>
+revision: 1
+base_commit: <SHA de la rama de integración sobre el que se congela>
+goal: <Un comportamiento verificable, en una oración>
+domain: <dominio propietario>
+capability: <capacidad principal>
+read_first:
+  - <manifiesto del dominio>
+  - <contrato de la capacidad>
+  - <contratos de dependencias directas>
+write_allowlist:          # rutas exactas, hasta el máximo del perfil
+  - <ruta editable>
+out_of_scope: [<lo que no se toca>]
+reuse:
+  decision: <reutilizar | componer | extender | crear>
+  searched:
+    terms: [<términos consultados>]
+    domains: [<dominios consultados>]
+  candidates:
+    - capability: <candidato examinado>
+      verdict: <usar | descartar>
+      reason: <por qué>
+  note: <cómo se usa lo elegido>
+contract:
+  input: <entradas y sus reglas>
+  output: <salida>
+  errors: <errores y condiciones>
+  effects: <efectos laterales o "ninguno">
+setup:
+  - <comando para preparar entorno y datos de prueba>
+preserve:
+  - <comportamiento previo que debe mantenerse>
+allowed_operations: [<leer y editar rutas de write_allowlist, ejecutar pruebas locales, ...>]
+acceptance:
+  oracle:
+    check: <identificador en cosa/checks.yaml>   # su revisión fija es la del commit de congelamiento
+  cases:
+    - {<entrada>: <valor>, returns: <valor>}
+  ci_checks: [scope, manifests, <check de contrato>, regression, security]
+  commands:
+    local: <comando literal de prueba focalizada>
+    ci: <comando literal de validación completa>
+deliver: [parche, comprobaciones ejecutadas, resultados, límites alcanzados]
+budgets: <perfil@versión de cosa/budgets.yaml>
+stop_if: [contrato contradictorio, ruta adicional, dependencia no autorizada, límite agotado]

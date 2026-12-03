@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Paquete de trabajo COSA",
+  "type": "object",
+  "required": [
+    "id", "revision", "base_commit", "goal", "domain", "capability", "read_first",
+    "write_allowlist", "out_of_scope", "reuse", "contract", "setup", "preserve",
+    "allowed_operations", "acceptance", "deliver", "budgets", "stop_if"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "base_commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "goal": { "type": "string", "minLength": 1 },
+    "domain": { "type": "string" },
+    "capability": { "type": "string" },
+    "read_first": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "write_allowlist": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "out_of_scope": { "type": "array", "items": { "type": "string" } },
+    "reuse": {
+      "type": "object",
+      "required": ["decision", "searched", "candidates"],
+      "additionalProperties": false,
+      "properties": {
+        "decision": { "enum": ["reutilizar", "componer", "extender", "crear"] },
+        "searched": {
+          "type": "object",
+          "required": ["terms", "domains"],
+          "additionalProperties": false,
+          "properties": {
+            "terms": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "domains": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["capability", "verdict", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "capability": { "type": "string" },
+              "verdict": { "enum": ["usar", "descartar"] },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "note": { "type": "string" }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "required": ["input", "output", "errors", "effects"],
+      "additionalProperties": false,
+      "properties": {
+        "input": { "type": "string" },
+        "output": { "type": "string" },
+        "errors": { "type": "string" },
+        "effects": { "type": "string" }
+      }
+    },
+    "setup": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "preserve": { "type": "array", "items": { "type": "string" } },
+    "allowed_operations": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "acceptance": {
+      "type": "object",
+      "required": ["oracle", "cases", "ci_checks", "commands"],
+      "additionalProperties": false,
+      "properties": {
+        "oracle": {
+          "type": "object",
+          "required": ["check"],
+          "additionalProperties": false,
+          "properties": {
+            "check": { "type": "string" },
+            "note": { "type": "string" }
+          }
+        },
+        "cases": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+        "ci_checks": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "commands": {
+          "type": "object",
+          "required": ["local", "ci"],
+          "additionalProperties": false,
+          "properties": { "local": { "type": "string" }, "ci": { "type": "string" } }
+        }
+      }
+    },
+    "deliver": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "budgets": { "type": "string", "pattern": "^[a-z0-9_]+@[0-9]+$" },
+    "stop_if": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  }
+}

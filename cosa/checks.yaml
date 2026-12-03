@@ -1,0 +1,28 @@
+# Registro de comprobaciones. Resuelve cada identificador usado en manifiestos
+# (checks) y paquetes (ci_checks) a un comando literal y a las rutas que lo sostienen.
+# Archivo protegido: solo cambia en el commit de congelamiento de un paquete.
+checks:
+  scope:
+    kind: control
+    command: bun tools/cosa/cli.ts scope $COSA_PACKAGE
+  manifests:
+    kind: control
+    command: bun tools/cosa/cli.ts validate
+  security:
+    kind: control
+    command: bun tools/cosa/cli.ts secrets
+  regression:
+    kind: suite
+    command: bun test
+  contract.cotizacion.total:
+    kind: acceptance
+    command: bun test tests/acceptance/pedidos/cotizacion/total.test.ts
+    paths: [tests/acceptance/pedidos/cotizacion/total.test.ts]
+  contract.confirmacion.confirmar:
+    kind: acceptance
+    command: bun test tests/acceptance/pedidos/confirmacion/confirmar.test.ts
+    paths: [tests/acceptance/pedidos/confirmacion/confirmar.test.ts]
+  contract.promociones.descuento:
+    kind: acceptance
+    command: bun test tests/acceptance/promociones/calcular_descuento.test.ts
+    paths: [tests/acceptance/promociones/calcular_descuento.test.ts]

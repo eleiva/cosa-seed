@@ -1,0 +1,7 @@
+id: pedidos
+parent: null
+owner: equipo-pedidos
+purpose: Ciclo de vida de un pedido, desde la cotización hasta la confirmación
+excludes: [definir reglas de descuento, capturar pagos, gestionar inventario]
+roots: [src/pedidos]
+capabilities: []

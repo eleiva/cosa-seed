@@ -1,0 +1,10 @@
+# Excepciones heredadas (sección 3). CI bloquea infracciones nuevas y excepciones vencidas.
+# Ejemplo de entrada:
+#   - id: EXC-001
+#     rule: undeclared-crossing      # o private-crossing
+#     from: src/pedidos/legacy       # prefijo del archivo que importa
+#     to: src/promociones/interno    # prefijo del archivo importado
+#     owner: equipo-pedidos
+#     expires: 2027-03-31
+#     reason: Migración pendiente a la interfaz pública de promociones
+exceptions: []

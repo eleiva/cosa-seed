@@ -1,0 +1,33 @@
+# Decisiones de la semilla
+
+La especificación deja varios puntos libres o sin resolver. Esto es lo que eligió la semilla y por qué. Son candidatos a volver al texto de COSA v0.2.
+
+## Puntos que la especificación no resuelve
+
+**1. El ejemplo de paquete se contradice.** `contract.input` recibe el descuento como dato, pero `reuse` exige obtenerlo invocando `promociones.calcular_descuento`. Las dos cosas no pueden ser ciertas en la misma función. La semilla lo resuelve con un proveedor de descuento inyectable: por defecto es la interfaz pública de promociones y el oráculo lo sustituye para fijar el descuento de cada caso. Así los cinco casos del paquete se conservan tal cual.
+
+**2. Un paquete no puede contener el commit que lo congela.** `base_commit` vive dentro del paquete, de modo que el paquete se versiona necesariamente después de la base. La semilla define el **commit de congelamiento** como el primer commit posterior a `base_commit`. Solo puede tocar las rutas de `freeze_allow` (paquete, oráculo, registro de comprobaciones y contratos aprobados). Todo lo que viene después es el parche del implementador y se compara contra el paquete tal como quedó congelado, no contra el del árbol de trabajo.
+
+**3. Los identificadores de `checks` no tienen cómo resolverse.** El manifiesto dice `checks: [contract.cotizacion.total]` y CI "DEBE resolver pruebas", pero no hay dónde. La semilla agrega `cosa/checks.yaml`, que asocia cada identificador a un comando literal y a las rutas que lo sostienen.
+
+**4. `reuse` como texto libre no alcanza.** La sección 2 exige registrar candidatos examinados, la decisión y, si la búsqueda queda vacía, términos y dominios. En el paquete, `reuse` pasa a ser un objeto con `decision`, `searched` y `candidates`.
+
+**5. Faltan campos obligatorios en el ejemplo de paquete.** La sección 6 pide indicar preparación del entorno, comportamiento a preservar y operaciones autorizadas, y el YAML de ejemplo no los trae. El esquema agrega `setup`, `preserve` y `allowed_operations`.
+
+**6. Dependencias entre un dominio y su ancestro.** La especificación solo exige que el grafo entre *hermanos* sea acíclico. La semilla eleva cada dependencia al par de ancestros hermanos y busca ciclos ahí. Una dependencia entre un dominio y su propio ancestro debe declararse como cualquier cruce, pero no participa de la detección de ciclos.
+
+## Decisiones de implementación
+
+- **Rutas exactas.** `entrypoint` y `write_allowlist` son archivos con extensión, no prefijos. "Hasta cinco rutas editables explícitas" se toma literalmente.
+- **Propiedad por raíz más específica.** Un archivo pertenece al dominio cuya raíz declarada es el prefijo más largo de su ruta.
+- **Cruce público.** Un import entre dominios solo es válido si apunta al `entrypoint` de una capacidad `public` del dominio destino y el manifiesto del origen la declara.
+- **Dependencias declaradas y no observadas** de tipo `call` o `import` generan un aviso, no un error: pueden haber quedado obsoletas.
+- **Tokens estimados.** `cosa context` usa caracteres / 4. Sirve para detectar un paquete que claramente no cabe; no reemplaza el conteo del modelo ni incluye instrucciones, historial o resultados de herramientas.
+- **`manifests/` no está protegido.** Un paquete puede autorizar al implementador a declarar una dependencia nueva, como hace `COT-014`.
+
+## Lo que la herramienta no puede comprobar
+
+- **Quién** hizo cada commit. Que el implementador "carezca de permisos" sobre el oráculo es una propiedad del hosting, no de un script que corre en el mismo checkout.
+- Que el verificador partió de una sesión separada con checkout limpio.
+- Intentos, tiempo y costo consumidos.
+- Cruces por eventos, datos compartidos, servicios o configuración.
