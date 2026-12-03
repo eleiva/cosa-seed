@@ -6,9 +6,12 @@ excludes: [capturar pagos, confirmar pedidos, definir reglas de descuento]
 roots: [src/pedidos/cotizacion]
 capabilities:
   - id: pedidos.cotizacion.calcular_total
-    summary: Calcula el importe final de una cotización en centavos
+    summary: Calcula el importe final de una cotización en centavos, con el descuento aplicado
     visibility: public
     entrypoint: src/pedidos/cotizacion/total.ts
     contract: contracts/pedidos/calcular_total.md
     checks: [contract.cotizacion.total]
-    dependencies: []
+    dependencies:
+      - target: promociones.calcular_descuento
+        kind: call
+        reason: Obtener el descuento aplicable
