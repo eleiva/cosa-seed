@@ -19,6 +19,13 @@ capabilities:
     contract: contracts/herramienta/descubrir.md
     checks: [contract.herramienta.descubrir]
     dependencies: []
+  - id: herramienta.analizar_impacto
+    summary: Lista consumidores directos y transitivos de una capacidad
+    visibility: public
+    entrypoint: tools/cosa/impact.ts
+    contract: contracts/herramienta/analizar_impacto.md
+    checks: [contract.herramienta.impacto]
+    dependencies: []
   - id: herramienta.comprobar_alcance
     summary: Comprueba que el parche de un paquete quede dentro de sus rutas autorizadas
     visibility: public

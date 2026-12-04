@@ -44,6 +44,7 @@ function finish(r: Result): never {
 switch (cmd) {
   case "tree": finish(tree(root));
   case "find": finish(find(root, args));
+  case "impact": finish(args[0] ? impact(root, args[0]) : { ok: false, lines: ["Uso: cosa impact <capacidad>"] });
   case "context": finish(args[0] ? context(root, args[0]) : { ok: false, lines: ["Uso: cosa context <paquete|capacidad>"] });
   case "secrets": finish(secrets(root));
   case "scope": {
