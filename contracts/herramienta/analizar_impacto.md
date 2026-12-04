@@ -40,7 +40,9 @@ Si `id` no es una capacidad declarada: `ok` es falso, `consumers` es `[]` y `lin
 
 ## CLI
 
-`cosa impact <capacidad>` imprime `lines` y termina con código 0 si `ok`, 1 si no. Sin argumento, imprime el uso y termina con 1. `cosa help` lista el comando.
+`cosa impact <capacidad>` imprime `lines` y termina con código 0 si `ok`, 1 si no. Sin argumento, imprime el uso y termina con 1.
+
+`cosa help` imprime la ayuda en stdout y termina con código 0. La línea `cosa impact <capacidad>` va inmediatamente después de `cosa context <paquete|capacidad>` e inmediatamente antes de `cosa validate`. El encabezado, el texto de las entradas y el orden relativo de los demás comandos se conservan. Sin comando o con un comando desconocido se muestra la misma ayuda, con código 0 o 1, respectivamente.
 
 ## Efectos y permisos
 
