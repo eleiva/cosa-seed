@@ -21,3 +21,37 @@ freeze_allow:
   - tests/acceptance/**
   - cosa/checks.yaml
   - contracts/**
+
+# Agente principal y planificador (por ejemplo Claude Code). Lo aplica el hook
+# .claude/hooks/cosa-guard.ts antes de cada edición y de cada commit.
+#   write: puede editarlas sin pedir permiso. Son las rutas de un congelamiento más la documentación.
+#   ask:   gobierno del proyecto. Cada edición requiere aprobación explícita de la persona.
+# Todo lo demás (src/, tools/cosa/, manifests/, tests/unit/) es del implementador y se
+# cambia con un paquete congelado y `cosa run`, nunca a mano por el agente principal.
+principal:
+  write:
+    - cosa/packages/**
+    - contracts/**
+    - tests/acceptance/**
+    - cosa/checks.yaml
+    - docs/**
+    - README.md
+  ask:
+    - cosa/policy.yaml
+    - cosa/budgets.yaml
+    - cosa/exceptions.yaml
+    - cosa/index.yaml
+    - cosa/SPEC.md
+    - cosa/schemas/**
+    - cosa/roles/**
+    - cosa/evidence/**
+    - .github/**
+    - .claude/**
+    - AGENTS.md
+    - CLAUDE.md
+    - package.json
+    - bun.lock
+    - tsconfig.json
+    - .gitignore
+    - LICENSE
+    - LICENSE-docs

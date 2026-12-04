@@ -22,6 +22,8 @@ Los agentes entran por [`AGENTS.md`](AGENTS.md). `CLAUDE.md` lo importa.
 
 ```text
 AGENTS.md                 Protocolo de descubrimiento y reglas para agentes
+CLAUDE.md                 Rol y límites del agente principal (Claude Code)
+.claude/                  Hook que aplica esos límites antes de cada edición y commit
 cosa/
   SPEC.md                 Especificación COSA v0.1
   index.yaml              Índice raíz: dominios, responsabilidades, manifiestos
@@ -41,6 +43,7 @@ tests/unit/               Pruebas de trabajo editables
 tools/cosa/               Herramienta cosa (dominio `herramienta`): validar, descubrir, ejecutar y verificar
 .cosa/runs/               Evidencia por intento (fuera del control de versiones)
 docs/DECISIONES.md        Qué resolvió la semilla donde la especificación deja libertad
+docs/FASE-2.md            Objetivo, protocolo, registro de paquetes y pendientes de la fase actual
 ```
 
 ## El flujo, con el ejemplo

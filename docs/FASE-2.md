@@ -1,0 +1,90 @@
+# Fase 2 — COSA construida con COSA
+
+## Dónde estamos
+
+- **Fase 1 (cerrada):** especificación v0.1, semilla con tres dominios de ejemplo, herramienta `cosa`, licencias, repositorio público.
+- **Fase 2 (en curso):** la herramienta es un dominio más y se cambia con paquetes que implementa un agente económico (`cosa run` con fx) y verifica otra sesión (`cosa verify`).
+- **Fase 3 (todavía no):** aplicar COSA a un proyecto real.
+
+## Objetivo de la fase
+
+Averiguar, con corridas reales y no con simulaciones, si un modelo económico puede completar paquetes de COSA sin ayuda, y corregir lo que cada corrida muestre que está mal en la herramienta, los roles o la especificación.
+
+El producto de la fase son dos cosas: las capacidades nuevas de la herramienta y los **hallazgos** sobre COSA. Un paquete que escala y deja un hallazgo claro es un buen resultado.
+
+## Reparto de roles
+
+| Rol | Quién | Cómo |
+|---|---|---|
+| Persona | Edu | Define qué hace falta, aprueba alcance y gobierno, integra |
+| Agente principal y planificador | Claude Code | Descubre, planifica, congela, lanza, lee evidencia. No implementa (`CLAUDE.md`) |
+| Implementador | Modelo económico | `bun run cosa run <ID> --model <id>` |
+| Verificador | Otro modelo, y Edu al integrar | `bun run cosa verify <ID> --model <otro-id>` |
+
+## Protocolo por paquete
+
+1. **Acordar con Edu** el comportamiento y el alcance. Una capacidad principal, hasta cinco rutas editables.
+2. **Descubrir:** `bun run cosa find <términos>`, `bun run cosa context <capacidad>`, contrato y oráculo de los candidatos. Registrar candidatos y decidir reutilizar, componer, extender o crear.
+3. **Rama:** `git checkout main && git pull && git checkout -b cosa/<ID>`. El `base_commit` es ese `main`.
+4. **Escribir** el paquete desde `cosa/packages/TEMPLATE.yaml`, el contrato en `contracts/` y el oráculo en `tests/acceptance/`; registrar el oráculo en `cosa/checks.yaml`.
+5. **Comprobar el paquete:** `bun run cosa validate`, `bun run cosa context <ID>` (tiene que caber), y el oráculo tiene que **fallar por la razón esperada**.
+6. **Congelar** en un único commit que solo toque esas rutas. `bun run cosa scope <ID>` debe decir "Paquete congelado, sin parche".
+7. **Ejecutar:** `bun run cosa run <ID> --model <id>`. Árbol limpio antes de lanzar.
+8. **Según la decisión:**
+   - `verificar` → `bun run cosa verify <ID> --model <otro-id>`.
+   - `escalar` → parar. Leer `.cosa/runs/<ID>/`, reportar a Edu qué control falló y por qué. No relanzar.
+   - `bloqueado` → no llegó a empezar; corregir la causa (login de fx, árbol sucio, rama).
+9. **Publicar** la rama y abrir el pull request, con aprobación de Edu. CI corre los controles con la herramienta de `main`.
+10. **Integrar** con merge commit, lo hace Edu.
+11. **Registrar** el resultado y los hallazgos en este archivo.
+
+## Definición de terminado
+
+Un paquete está terminado cuando su pull request está integrado con merge commit, CI en verde sobre el commit candidato, y su fila y sus hallazgos están en este archivo. Un paquete escalado está **cerrado** cuando Edu decidió qué hacer (nueva revisión, dividir, otro perfil o descartar) y quedó anotado.
+
+## Registro de paquetes
+
+| Paquete | Qué | Modelo | Intentos | Minutos | Tokens de entrada (acumulado por sesión) | Resultado |
+|---|---|---|---|---|---|---|
+| COSA-001 | `cosa impact`: consumidores directos y transitivos | gpt-6-luna vía fx | 2 de 3 | 1,75 de 30 | 64.219 + 100.053 | Controles aprobados en el intento 2. Verificador: pendiente por falta de CI local. CI en verde en el pull request #1 |
+
+## Hallazgos de COSA-001
+
+1. **El primer intento terminó con `ModelError` de fx** y dejó un parche parcial. Contó como intento porque hubo cambios; la reparación lo completó. Funcionó como estaba diseñado.
+2. **El verificador no puede dar dictamen favorable en una corrida local.** Su rol le exige comparar con los resultados de CI del commit, que no existen hasta publicar la rama. Luna lo buscó con `gh run list`, no encontró nada y dictaminó `pendiente`, que es lo correcto según la instrucción.
+3. **`cosa verify` acepta un candidato sin parche** y emite dictamen desfavorable sobre el congelamiento, en lugar de avisar que todavía no hay nada que verificar.
+4. **`bun install --frozen-lockfile` falla con Bun 1.3.14.** El lockfile se generó con una versión más nueva; además un `bun install` común lo reescribe y ensucia el árbol, lo que bloquea `cosa run`.
+5. **Los tokens que informa fx son el acumulado de la sesión,** no el tamaño de una llamada. No se pueden comparar con el límite de 12.000 por llamada del perfil.
+6. **`session` queda vacío en la evidencia** porque fx no informa identificador cuando la sesión no se guarda.
+7. **El implementador no escribió la prueba de trabajo** (`tests/unit/herramienta/impact.test.ts`), que estaba autorizada pero no exigida. El paquete no decía si era obligatoria.
+8. **El workflow avisa que `actions/checkout@v4` y `actions/upload-artifact@v4` usan Node.js 20,** deprecado.
+
+## Pendientes, en orden
+
+Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* no son paquetes: tocan archivos que solo cambian con su aprobación.
+
+| # | Pendiente | Tipo | Origen |
+|---|---|---|---|
+| 1 | Lockfile compatible y versión de Bun fijada (lockfile, `package.json`, workflow) | Gobierno | Hallazgo 4 |
+| 2 | `cosa verify` se niega a correr sin parche y lo dice | Paquete (`herramienta.verificar_candidato`) | Hallazgo 3 |
+| 3 | El verificador acepta los controles de `cosa verify` como resultado del commit exacto cuando no hay CI publicado | Paquete (instrucción en `tools/cosa/verify.ts`) más gobierno (`cosa/roles/verificador.md`) | Hallazgo 2 |
+| 4 | Decidir si la prueba de trabajo es obligatoria y decirlo en la plantilla de paquete | Gobierno (plantilla y rol) | Hallazgo 7 |
+| 5 | Acciones del workflow en versiones con Node.js vigente | Gobierno | Hallazgo 8 |
+| 6 | Medir contexto por llamada (por ejemplo con `fx ask --stream-events`) y registrarlo en la evidencia | Paquete, antes investigar qué informa fx | Hallazgo 5 |
+| 7 | `cosa plan`: borrador de paquete a partir de un objetivo y una capacidad | Paquete grande, probablemente dos | Cuello de botella de la fase 3 |
+| 8 | Adopción parcial ejercitada: perímetro declarado y excepciones heredadas sobre un repositorio de prueba | Paquete más documentación | Requisito de la fase 3 |
+
+## Cuándo pasar a la fase 3
+
+Cuando se cumplan las tres:
+
+1. Al menos tres paquetes integrados que haya implementado un agente, con su fila en el registro.
+2. Los pendientes 1 a 4 cerrados, porque son los que hoy obligan a intervenir a mano.
+3. `cosa plan` o un procedimiento escrito equivalente, para que planificar no dependa de quien conoce la herramienta de memoria.
+
+## Qué no hacer en esta fase
+
+- Aplicar COSA a un proyecto real "para probar". Primero se cierran los pendientes de arriba.
+- Reescribir la especificación. Los cambios propuestos se anotan en `docs/DECISIONES.md` para la v0.2.
+- Agregar dependencias, cambiar de lenguaje o de runtime de agentes sin que Edu lo pida.
+- Optimizar para que los paquetes pasen. El dato que importa es cuántos pasan sin ayuda.
