@@ -65,7 +65,7 @@ Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* 
 
 | # | Pendiente | Tipo | Origen |
 |---|---|---|---|
-| 1 | Lockfile compatible y versión de Bun fijada (lockfile, `package.json`, workflow) | Gobierno | Hallazgo 4 |
+| 1 | Lockfile compatible y versión de Bun fijada. **Hecho en parte:** `packageManager` en `bun@1.3.14` y lockfile regenerado con esa versión. Falta fijar la misma versión en el workflow | Gobierno | Hallazgo 4 |
 | 2 | `cosa verify` se niega a correr sin parche y lo dice | Paquete (`herramienta.verificar_candidato`) | Hallazgo 3 |
 | 3 | El verificador acepta los controles de `cosa verify` como resultado del commit exacto cuando no hay CI publicado | Paquete (instrucción en `tools/cosa/verify.ts`) más gobierno (`cosa/roles/verificador.md`) | Hallazgo 2 |
 | 4 | Decidir si la prueba de trabajo es obligatoria y decirlo en la plantilla de paquete | Gobierno (plantilla y rol) | Hallazgo 7 |
@@ -73,6 +73,14 @@ Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* 
 | 6 | Medir contexto por llamada (por ejemplo con `fx ask --stream-events`) y registrarlo en la evidencia | Paquete, antes investigar qué informa fx | Hallazgo 5 |
 | 7 | `cosa plan`: borrador de paquete a partir de un objetivo y una capacidad | Paquete grande, probablemente dos | Cuello de botella de la fase 3 |
 | 8 | Adopción parcial ejercitada: perímetro declarado y excepciones heredadas sobre un repositorio de prueba | Paquete más documentación | Requisito de la fase 3 |
+
+## Decisiones de gobierno pendientes por el monorepo
+
+Al sumar `apps/` y Turborepo quedaron tres cambios que tocan archivos de gobierno y esperan aprobación de Edu:
+
+1. **Perímetro:** declarar `apps` en `perimeter.outside` de `cosa/index.yaml`, para dejar escrito que a las aplicaciones no se les exige manifiesto ni contrato.
+2. **Política del agente principal:** hoy `apps/` cae en la regla por defecto y el hook la trata como ruta del implementador. Propuesta: `apps/web/public/**` editable como documentación, y el resto de `apps/**` más `turbo.json` como gobierno.
+3. **CI:** fijar `bun-version: 1.3.14` en `.github/workflows/cosa.yml`, igual que `packageManager`.
 
 ## Cuándo pasar a la fase 3
 
