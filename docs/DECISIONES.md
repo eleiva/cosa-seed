@@ -62,6 +62,12 @@ La semilla ya está preparada: `tools/cosa/vcs.ts` define la interfaz `Vcs` con 
 
 **Reparar tras salirse del alcance.** La especificación manda escalar "si una reparación requiere ampliar alcance". La semilla distingue: un parche que tocó una ruta no autorizada vuelve al implementador para que la revierta; si el mismo control falla otra vez, escala.
 
+## Monorepo
+
+**La herramienta no se movió.** Sigue en `tools/cosa/` y en el `package.json` raíz. Moverla a `packages/cosa` cambia las rutas de todos los contratos, del manifiesto y de los oráculos, y la herramienta es un dominio: ese cambio corresponde a un paquete de reorganización, no a un arreglo de infraestructura.
+
+**Las aplicaciones no son dominios.** `apps/web` es presentación de la documentación, sin reglas de negocio; exigirle manifiesto y contrato sería ceremonia. Si una aplicación futura tiene comportamiento propio, entra al perímetro como dominio. Declararlo formalmente en `perimeter.outside` está pendiente de aprobación (ver `docs/FASE-2.md`).
+
 ## Recomendaciones para el crecimiento
 
 Para la especificación y para este registro:

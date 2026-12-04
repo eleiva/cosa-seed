@@ -12,6 +12,7 @@ Implementa la conformidad mínima de la sección 10 de [`cosa/SPEC.md`](cosa/SPE
 
 ```sh
 bun install
+bun run dev                                              # la página que explica COSA, en el primer puerto libre
 bun run cosa tree                                        # el mapa
 bun run cosa context pedidos.cotizacion.calcular_total   # qué leer para tocar una capacidad
 bun run cosa validate                                    # estructura conforme
@@ -42,6 +43,8 @@ contracts/                Contratos públicos de las capacidades
 src/                      Implementación, según las convenciones del lenguaje
 tests/acceptance/         Oráculos protegidos
 tests/unit/               Pruebas de trabajo editables
+apps/web/                 Página que explica COSA (se levanta con `bun run dev`)
+turbo.json                Tareas del monorepo, con la interfaz de terminal de Turborepo
 tools/cosa/               Herramienta cosa (dominio `herramienta`): validar, descubrir, ejecutar y verificar
 .cosa/runs/               Evidencia por intento (fuera del control de versiones)
 docs/COSA.md              Guía para personas: qué es COSA y cómo funciona, con ejemplos
@@ -69,6 +72,20 @@ git checkout -q cot-014-paquete                           # sobre el congelamien
 bun test tests/acceptance/pedidos/cotizacion              # ...el oráculo falla por la razón esperada
 git checkout -q main                                      # volver
 ```
+
+## Monorepo
+
+El repositorio es un monorepo de Bun con [Turborepo](https://turborepo.com). Cada carpeta de `apps/` es una aplicación con su propio `package.json`.
+
+```sh
+bun run dev      # corre la tarea dev de todas las aplicaciones, con la interfaz de terminal de Turborepo
+```
+
+- **`apps/web`** sirve la página de `apps/web/public/` en el puerto 3000 o, si está ocupado, en el siguiente libre. La dirección aparece en el panel de la tarea. Para fijar otro punto de partida: `PORT=4000 bun run dev`.
+- **Para agregar una aplicación:** crear `apps/<nombre>/package.json` con un script `dev` y correr `bun install`. Turborepo la toma sola.
+- **En la interfaz:** flechas para cambiar de tarea, `Enter` para interactuar con ella y `Ctrl+C` para salir.
+
+La herramienta sigue en `tools/cosa/` y se usa igual que antes con `bun run cosa`.
 
 ## Autoconstrucción
 
@@ -131,7 +148,7 @@ Para este repositorio en particular:
 1. **Sacar la herramienta a un paquete instalable.** Mientras viva en `tools/cosa/`, cada proyecto que copie la semilla se queda con una copia que no se actualiza.
 2. **Convertir el ejemplo en plantilla.** Marcar el repositorio como *template* en GitHub y dejar los dominios `pedidos` y `promociones` en una carpeta de ejemplo que se borre con un comando.
 3. **Versionar con etiquetas.** `v0.1.0` para el estado actual; así un paquete o un artículo puede citar una versión fija.
-4. **Fijar la versión de Bun** en `package.json` y en CI. Hoy un lockfile generado con otra versión bloquea a quien llega.
+4. **Mover la herramienta a `packages/cosa`** ahora que el repositorio es un monorepo. Es el paso previo a publicarla como paquete instalable.
 5. **Agregar `CONTRIBUTING.md`** de una página: cómo proponer un cambio a la herramienta (con un paquete) y cómo proponer uno a la especificación (en `docs/DECISIONES.md`).
 
 Las recomendaciones sobre el proyecto en general están en [la guía](docs/COSA.md#recomendaciones-para-el-crecimiento).

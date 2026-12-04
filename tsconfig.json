@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "types": ["bun"]
   },
-  "include": ["src", "tests", "tools", ".claude"]
+  "include": ["src", "tests", "tools", ".claude", "apps"]
 }
