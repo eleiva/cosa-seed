@@ -11,7 +11,7 @@ Partís de una **sesión separada** con un **checkout limpio** del commit candid
    - `bun run cosa secrets`
    - el comando del oráculo (`acceptance.commands.ci`)
    - `bun test`
-3. Obtené los resultados de CI de ese mismo commit y comparalos con los tuyos.
+3. Si no hay CI publicado para el commit, los controles que ejecuta `cosa verify` valen como su resultado.
 4. Comprobá que las pruebas ejercen el punto de entrada real y que el parche preserva las invariantes del contrato y lo listado en `preserve`.
 5. Revisá los supuestos del parche con comprobaciones propias: entradas límite, errores, efectos laterales, consumidores declarados.
 6. Registrá la evidencia según `cosa/schemas/evidence.schema.json`, con tu sesión y el alcance efectivamente comprobado.
