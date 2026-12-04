@@ -1,5 +1,10 @@
 #!/usr/bin/env bun
-import { context, find, scope, secrets, tree, type Result } from "./commands";
+import { context, find, tree } from "./discover";
+import type { Result } from "./model";
+import { scope } from "./scope";
+import { run } from "./run";
+import { secrets } from "./secrets";
+import { verify } from "./verify";
 import { validate } from "./validate";
 
 const root = process.env.COSA_ROOT ?? process.cwd();
@@ -12,7 +17,22 @@ const HELP = `cosa — herramienta de la semilla COSA v0.1
   cosa context <paquete|capacidad> Qué leer, en qué orden y cuánto pesa frente al presupuesto
   cosa validate                   Control "Estructura": esquemas, referencias, cruces y ciclos
   cosa scope <paquete> [--head R] Control "Alcance": parche dentro de write_allowlist
-  cosa secrets                    Control "Seguridad" mínimo: secretos evidentes`;
+  cosa secrets                    Control "Seguridad" mínimo: secretos evidentes
+  cosa run <paquete> [--model M]  Lanza al implementador (fx) y repara o escala según el presupuesto
+  cosa verify <paquete> [--head R] [--model M] [--no-agent]
+                                  Verificación independiente en checkout limpio, con dictamen`;
+
+/** Valor de una opción `--nombre valor`, y los argumentos posicionales restantes. */
+function option(name: string): string | undefined {
+  const i = args.indexOf(name);
+  if (i < 0) return undefined;
+  return args.splice(i, 2)[1];
+}
+function flag(name: string): boolean {
+  const i = args.indexOf(name);
+  if (i >= 0) args.splice(i, 1);
+  return i >= 0;
+}
 
 function finish(r: Result): never {
   console.log(r.lines.join("\n"));
@@ -25,10 +45,18 @@ switch (cmd) {
   case "context": finish(args[0] ? context(root, args[0]) : { ok: false, lines: ["Uso: cosa context <paquete|capacidad>"] });
   case "secrets": finish(secrets(root));
   case "scope": {
-    const i = args.indexOf("--head");
-    const head = i >= 0 ? args[i + 1] : undefined;
-    const positional = args.filter((_, j) => i < 0 || (j !== i && j !== i + 1));
-    finish(scope(root, positional[0], head));
+    const head = option("--head");
+    finish(scope(root, args[0], head));
+  }
+  case "run": {
+    const model = option("--model");
+    const r = run(root, args[0], { model, log: console.log });
+    process.exit(r.decision === "verificar" ? 0 : r.decision === "escalar" ? 2 : 1);
+  }
+  case "verify": {
+    const head = option("--head"), model = option("--model"), noAgent = flag("--no-agent");
+    const r = verify(root, args[0], { head, model, noAgent, log: console.log });
+    process.exit(r.verdict === "favorable" ? 0 : r.verdict === "pendiente" ? 2 : 1);
   }
   case "validate": {
     const findings = validate(root);

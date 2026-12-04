@@ -3,61 +3,189 @@
   "title": "Registro de evidencia por intento (sección 8)",
   "type": "object",
   "required": [
-    "package", "revision", "attempt", "role", "model", "base_commit", "candidate_commit",
-    "context_opened", "commands", "environment", "controls", "duration_minutes",
-    "tokens", "cost_usd", "next_decision"
+    "package",
+    "revision",
+    "attempt",
+    "role",
+    "model",
+    "base_commit",
+    "candidate_commit",
+    "context_opened",
+    "commands",
+    "environment",
+    "controls",
+    "duration_minutes",
+    "tokens",
+    "cost_usd",
+    "next_decision"
   ],
   "additionalProperties": false,
   "properties": {
-    "package": { "type": "string" },
-    "revision": { "type": "integer", "minimum": 1 },
-    "attempt": { "type": "integer", "minimum": 1 },
-    "role": { "enum": ["planificador", "implementador", "verificador"] },
-    "model": { "type": "string" },
-    "session": { "type": "string", "description": "Identidad o sesión independiente. Obligatorio para el verificador." },
-    "base_commit": { "type": "string" },
-    "candidate_commit": { "type": ["string", "null"] },
+    "package": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "role": {
+      "enum": [
+        "planificador",
+        "implementador",
+        "verificador"
+      ]
+    },
+    "model": {
+      "type": "string"
+    },
+    "session": {
+      "type": "string",
+      "description": "Identidad o sesión independiente. Obligatorio para el verificador."
+    },
+    "base_commit": {
+      "type": "string"
+    },
+    "candidate_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "context_opened": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["path", "why"],
+        "required": [
+          "path",
+          "why"
+        ],
         "additionalProperties": false,
-        "properties": { "path": { "type": "string" }, "why": { "type": "string" } }
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
       }
     },
-    "reuse_decision": { "type": "string" },
-    "commands": { "type": "array", "items": { "type": "string" } },
-    "environment": { "type": "string" },
+    "reuse_decision": {
+      "type": "string"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "environment": {
+      "type": "string"
+    },
     "controls": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
-        "required": ["result"],
+        "required": [
+          "result"
+        ],
         "additionalProperties": false,
         "properties": {
-          "result": { "enum": ["aprobado", "fallido", "pendiente", "infraestructura"] },
-          "passed": { "type": "integer" },
-          "failed": { "type": "integer" },
-          "artifact": { "type": "string" }
+          "result": {
+            "enum": [
+              "aprobado",
+              "fallido",
+              "pendiente",
+              "infraestructura"
+            ]
+          },
+          "passed": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "artifact": {
+            "type": "string"
+          }
         }
       }
     },
-    "verified_scope": { "type": "string", "description": "Alcance efectivamente comprobado. Obligatorio para el verificador." },
-    "verdict": { "enum": ["favorable", "desfavorable", "pendiente"] },
-    "duration_minutes": { "type": "number" },
+    "verified_scope": {
+      "type": "string",
+      "description": "Alcance efectivamente comprobado. Obligatorio para el verificador."
+    },
+    "verdict": {
+      "enum": [
+        "favorable",
+        "desfavorable",
+        "pendiente"
+      ]
+    },
+    "duration_minutes": {
+      "type": "number"
+    },
     "tokens": {
       "type": "object",
-      "required": ["input", "output"],
+      "required": [
+        "input",
+        "output"
+      ],
       "additionalProperties": false,
       "properties": {
-        "input": { "type": "integer" },
-        "output": { "type": "integer" },
-        "cached": { "type": "integer" }
+        "input": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "output": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cached": {
+          "type": "integer"
+        }
       }
     },
-    "cost_usd": { "type": "number" },
-    "limits_reached": { "type": "array", "items": { "type": "string" } },
-    "next_decision": { "enum": ["integrar", "reparar", "escalar", "cerrar"] }
+    "cost_usd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "null cuando el runtime no informa costo"
+    },
+    "limits_reached": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_decision": {
+      "enum": [
+        "verificar",
+        "integrar",
+        "reparar",
+        "escalar",
+        "cerrar"
+      ]
+    },
+    "runtime": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Datos del runtime de agentes (nombre, pasos, llamadas a herramientas, error)"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Respuesta final del agente, recortada"
+    }
   }
 }

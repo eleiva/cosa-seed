@@ -1,0 +1,33 @@
+# herramienta.verificar_candidato
+
+**Propietario:** equipo-plataforma · **Visibilidad:** pública · **Punto de entrada:** `tools/cosa/verify.ts` → `verify(root, id, opciones?)` · **CLI:** `cosa verify <paquete> [--head <ref>] [--model <id>] [--no-agent]`
+
+Verificación independiente de un candidato, con dictamen vinculado a su revisión.
+
+## Salida
+
+`{ ok, verdict, lines }` con `verdict`:
+
+| Dictamen | Condición | Código de salida |
+|---|---|---|
+| `favorable` | Todos los controles aprobados y el agente verificador dictamina favorable | 0 |
+| `desfavorable` | Algún control falla, o el agente dictamina desfavorable | 1 |
+| `pendiente` | Control inestable, agente sin dictamen válido, runtime caído, o `--no-agent` | 2 |
+
+## Invariantes
+
+- Trabaja sobre un checkout limpio del candidato, nunca sobre el árbol de trabajo.
+- Los controles de tipo `control` y el registro de comprobaciones se toman de la **revisión de congelamiento**, no del candidato: un parche que modifique la herramienta no se evalúa con su propia versión.
+- El paquete que rige es el congelado.
+- El agente verificador corre en una sesión nueva. Si un control falló, no se lo consulta.
+- El dictamen del agente es la última línea `DICTAMEN: favorable|desfavorable|pendiente` de su respuesta. Sin esa línea, es `pendiente`.
+- Si el agente modifica el checkout, su dictamen no se toma.
+- Elimina los checkouts temporales al terminar.
+
+## Efectos
+
+Escribe un registro de evidencia del verificador en `.cosa/runs/<paquete>/`. Crea y elimina checkouts temporales.
+
+## Compatibilidad
+
+Los nombres de los dictámenes y los códigos de salida no cambian sin una revisión aprobada.

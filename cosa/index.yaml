@@ -2,11 +2,6 @@
 # Enumera dominios, responsabilidades y rutas a sus manifiestos. Nada más.
 cosa: "0.1"
 system: tienda-ejemplo
-perimeter:
-  # Sección 10: rutas fuera del perímetro COSA. No se les exige manifiesto.
-  outside:
-    - path: tools/cosa
-      note: Herramienta de validación. Protegida por cosa/policy.yaml.
 domains:
   - id: pedidos
     responsibility: Ciclo de vida de un pedido, desde la cotización hasta la confirmación
@@ -20,3 +15,6 @@ domains:
   - id: promociones
     responsibility: Reglas de descuentos y códigos promocionales
     manifest: manifests/promociones.yaml
+  - id: herramienta
+    responsibility: Herramienta cosa que descubre, valida, ejecuta paquetes con agentes y verifica candidatos
+    manifest: manifests/herramienta.yaml

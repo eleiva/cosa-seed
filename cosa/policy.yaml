@@ -3,6 +3,9 @@
 # freeze_allow: rutas que el planificador puede tocar en el commit de congelamiento,
 #               el primero después de base_commit. Incluye contratos: un cambio de
 #               contrato lo aprueba el agente principal y entra con el paquete.
+# La herramienta (tools/cosa) no está protegida: es un dominio más y se modifica con paquetes.
+# Lo que impide que un parche debilite sus propios controles es que `cosa verify` los corre
+# con la herramienta de la revisión de congelamiento, no con la del candidato.
 # Un patrón que termina en /** cubre todo el subárbol. El resto son rutas exactas.
 protected:
   - tests/acceptance/**
@@ -12,7 +15,6 @@ protected:
   - cosa/checks.yaml
   - cosa/budgets.yaml
   - cosa/exceptions.yaml
-  - tools/cosa/**
   - .github/workflows/**
 freeze_allow:
   - cosa/packages/**

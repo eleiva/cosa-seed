@@ -1,11 +1,11 @@
-// El control de alcance no depende de git: estas pruebas usan un historial en memoria.
+// ORÁCULO PROTEGIDO de contract.herramienta.alcance. El control de alcance no depende de git: estas pruebas usan un historial en memoria.
 import { afterAll, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { stringify } from "yaml";
-import { scope } from "../commands";
-import type { Vcs } from "../vcs";
+import { scope } from "../../../tools/cosa/scope";
+import type { Vcs } from "../../../tools/cosa/vcs";
 
 type Tree = Record<string, string>;
 const PKG = "cosa/packages/X-1.yaml";
@@ -26,6 +26,10 @@ function memoryVcs(history: Tree[]): Vcs {
     },
     readAt: (rev, path) => at(rev)?.[path],
     trackedFiles: () => Object.keys(history.at(-1)!),
+    isClean: () => true,
+    commitAll: () => { throw new Error("sin uso"); },
+    materialize: () => false,
+    dispose: () => {},
   };
 }
 

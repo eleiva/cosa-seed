@@ -1,0 +1,49 @@
+id: herramienta
+parent: null
+owner: equipo-plataforma
+purpose: Herramienta cosa — descubrir, validar, ejecutar paquetes con agentes y verificar candidatos
+excludes: [reglas de negocio de los dominios, decidir el alcance de un cambio, aprobar excepciones]
+roots: [tools/cosa]
+capabilities:
+  - id: herramienta.validar_estructura
+    summary: Valida esquemas, referencias, cruces entre dominios y ciclos del repositorio
+    visibility: public
+    entrypoint: tools/cosa/validate.ts
+    contract: contracts/herramienta/validar_estructura.md
+    checks: [contract.herramienta.validar]
+    dependencies: []
+  - id: herramienta.descubrir
+    summary: Muestra el árbol lógico, busca capacidades reutilizables y lista el contexto a leer
+    visibility: public
+    entrypoint: tools/cosa/discover.ts
+    contract: contracts/herramienta/descubrir.md
+    checks: [contract.herramienta.descubrir]
+    dependencies: []
+  - id: herramienta.comprobar_alcance
+    summary: Comprueba que el parche de un paquete quede dentro de sus rutas autorizadas
+    visibility: public
+    entrypoint: tools/cosa/scope.ts
+    contract: contracts/herramienta/comprobar_alcance.md
+    checks: [contract.herramienta.alcance]
+    dependencies: []
+  - id: herramienta.detectar_secretos
+    summary: Detecta secretos evidentes en los archivos versionados
+    visibility: public
+    entrypoint: tools/cosa/secrets.ts
+    contract: contracts/herramienta/detectar_secretos.md
+    checks: [contract.herramienta.secretos]
+    dependencies: []
+  - id: herramienta.ejecutar_paquete
+    summary: Lanza al agente implementador sobre un paquete congelado y repara o escala según el presupuesto
+    visibility: public
+    entrypoint: tools/cosa/run.ts
+    contract: contracts/herramienta/ejecutar_paquete.md
+    checks: [contract.herramienta.ejecutar]
+    dependencies: []
+  - id: herramienta.verificar_candidato
+    summary: Verifica un candidato en checkout limpio con la herramienta del congelamiento y emite un dictamen
+    visibility: public
+    entrypoint: tools/cosa/verify.ts
+    contract: contracts/herramienta/verificar_candidato.md
+    checks: [contract.herramienta.verificar]
+    dependencies: []

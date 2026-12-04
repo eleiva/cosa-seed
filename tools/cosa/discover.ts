@@ -1,18 +1,8 @@
-// Comandos de descubrimiento (sección 2), presupuesto (4), alcance y seguridad (7).
-import { parse } from "yaml";
+// Capacidad: herramienta.descubrir — árbol lógico, candidatos a reutilizar y contexto (sección 2 y 4).
 import {
-  PATHS, capabilityIndex, isFile, matchesAny, readText, readYaml, walk,
-  type Check, type Index, type Manifest, type Package, type Policy, type Profile,
+  PATHS, capabilityIndex, isFile, loadManifests, readText, readYaml,
+  type Check, type Package, type Profile, type Result,
 } from "./model";
-import { gitVcs, type Vcs } from "./vcs";
-
-export interface Result { ok: boolean; lines: string[] }
-
-function loadManifests(root: string): { index: Index; manifests: Manifest[]; paths: Map<string, string> } {
-  const index = readYaml<Index>(root, PATHS.index);
-  const paths = new Map(index.domains.map((d) => [d.id, d.manifest]));
-  return { index, manifests: index.domains.map((d) => readYaml<Manifest>(root, d.manifest)), paths };
-}
 
 // ---- tree ----------------------------------------------------------------
 export function tree(root: string): Result {
@@ -126,71 +116,4 @@ export function context(root: string, id: string): Result {
     lines.push("Falta sumar instrucciones, historial y resultados de herramientas de la llamada real.");
   }
   return { ok, lines };
-}
-
-// ---- scope ---------------------------------------------------------------
-export function scope(root: string, id: string | undefined, head = "HEAD", vcs: Vcs = gitVcs(root)): Result {
-  if (!id) return { ok: false, lines: ["Uso: cosa scope <ID-de-paquete> [--head <ref>]"] };
-  const pkgPath = `${PATHS.packages}/${id}.yaml`;
-  if (!isFile(root, pkgPath)) return { ok: false, lines: [`No existe ${pkgPath}`] };
-  const baseRef = readYaml<Package>(root, pkgPath).base_commit;
-  const policy = readYaml<Policy>(root, PATHS.policy);
-  const lines: string[] = [];
-  const fail = (m: string): Result => ({ ok: false, lines: [...lines, `FALLA  ${m}`] });
-
-  const base = vcs.resolve(baseRef);
-  if (!base) return fail(`base_commit ${baseRef} no existe en este repositorio`);
-  const candidate = vcs.resolve(head);
-  if (!candidate) return fail(`La revisión ${head} no existe`);
-  const revisions = vcs.revisionsAfter(base, candidate);
-  if (!revisions) return fail(`${baseRef} no es ancestro de ${head}`);
-  if (revisions.length === 0) return fail("No hay revisiones después de base_commit: el paquete no está congelado");
-
-  // 1. Revisión de congelamiento: la primera después de la base.
-  const freeze = revisions[0]!;
-  const freezeFiles = vcs.changedPaths(base, freeze);
-  lines.push(`base         ${base.slice(0, 10)}`, `congelamiento ${freeze.slice(0, 10)}  (${freezeFiles.length} rutas)`, `candidato    ${candidate.slice(0, 10)}`);
-  if (!freezeFiles.includes(pkgPath)) return fail(`La primera revisión después de la base debe congelar ${pkgPath}`);
-  const badFreeze = freezeFiles.filter((f) => !matchesAny(policy.freeze_allow, f));
-  if (badFreeze.length) return fail(`La revisión de congelamiento toca rutas fuera de freeze_allow: ${badFreeze.join(", ")}`);
-
-  // 2. El paquete que manda es el congelado, no el del árbol de trabajo.
-  const frozenText = vcs.readAt(freeze, pkgPath);
-  if (frozenText === undefined) return fail(`No se pudo leer ${pkgPath} en la revisión de congelamiento`);
-  const frozen = parse(frozenText) as Package;
-  if (vcs.resolve(frozen.base_commit) !== base) return fail("El paquete cambió su base_commit después de congelarse");
-
-  // 3. Parche del implementador: todo lo posterior al congelamiento.
-  const changed = vcs.changedPaths(freeze, candidate);
-  const violations: string[] = [];
-  for (const f of changed) {
-    if (matchesAny(policy.protected, f)) violations.push(`${f}  (ruta protegida: oráculo, política o paquete)`);
-    else if (!frozen.write_allowlist.includes(f)) violations.push(`${f}  (fuera de write_allowlist)`);
-    else lines.push(`  ok   ${f}`);
-  }
-  if (violations.length) return { ok: false, lines: [...lines, ...violations.map((v) => `FALLA  ${v}`)] };
-  lines.push(changed.length ? "Alcance conforme." : "Paquete congelado, sin parche de implementación todavía.");
-  return { ok: true, lines };
-}
-
-// ---- secrets -------------------------------------------------------------
-// Comprobación mínima. Un piloto real debe reemplazarla por un escáner dedicado.
-const SECRET_PATTERNS: [string, RegExp][] = [
-  ["clave de acceso AWS", /\bAKIA[0-9A-Z]{16}\b/],
-  ["clave privada", /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/],
-  ["token de GitHub", /\bgh[pousr]_[A-Za-z0-9]{36,}\b/],
-  ["clave de API con prefijo sk-", /\bsk-[A-Za-z0-9_-]{24,}\b/],
-  ["token de Slack", /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/],
-];
-
-export function secrets(root: string, vcs: Vcs = gitVcs(root)): Result {
-  const files = vcs.trackedFiles() ?? walk(root, ".").map((f) => f.replace(/^\.\//, ""));
-  const lines: string[] = [];
-  for (const f of files) {
-    if (!isFile(root, f) || f === "bun.lock") continue;
-    const text = readText(root, f);
-    for (const [name, re] of SECRET_PATTERNS) if (re.test(text)) lines.push(`FALLA  ${f}: posible ${name}`);
-  }
-  if (lines.length) return { ok: false, lines };
-  return { ok: true, lines: [`Sin secretos detectados en ${files.length} archivos (patrones básicos).`] };
 }

@@ -2,6 +2,8 @@
 
 Repositorio de partida para desarrollar software con una arquitectura orientada al contexto: un agente encuentra, entiende y modifica una capacidad leyendo un subconjunto acotado del código, y CI comprueba que el mapa del sistema sigue siendo verdadero.
 
+La herramienta `cosa` es un dominio más del repositorio y se construye con su propio flujo: un paquete congelado, un agente implementador lanzado con [fx](https://fx.sh) y una verificación independiente. Ver [Autoconstrucción](#autoconstrucción).
+
 Implementa la conformidad mínima de la sección 10 de [`cosa/SPEC.md`](cosa/SPEC.md): índice raíz, manifiestos y contratos versionados, validación de dependencias, perfil de presupuestos, paquetes de trabajo congelados y controles de CI. Trae un sistema de ejemplo con tres dominios y un paquete (`COT-014`) recorrido de punta a punta en el historial de git.
 
 ## Empezar
@@ -36,7 +38,8 @@ contracts/                Contratos públicos de las capacidades
 src/                      Implementación, según las convenciones del lenguaje
 tests/acceptance/         Oráculos protegidos
 tests/unit/               Pruebas de trabajo editables
-tools/cosa/               Herramienta de validación y descubrimiento
+tools/cosa/               Herramienta cosa (dominio `herramienta`): validar, descubrir, ejecutar y verificar
+.cosa/runs/               Evidencia por intento (fuera del control de versiones)
 docs/DECISIONES.md        Qué resolvió la semilla donde la especificación deja libertad
 ```
 
@@ -61,6 +64,30 @@ bun test tests/acceptance/pedidos/cotizacion              # ...el oráculo falla
 git checkout -q main                                      # volver
 ```
 
+## Autoconstrucción
+
+`cosa run` y `cosa verify` cierran el flujo con agentes. El runtime es [fx](https://fx.sh) (`fx ask --json`), detrás de la interfaz `Runner` de `tools/cosa/runner.ts`.
+
+```sh
+curl -fsSL https://fx.sh/setup.sh | bash && fx login   # una vez
+git checkout cosa/COSA-001                              # rama con un paquete congelado
+bun run cosa run COSA-001 --model <id>                  # implementar → controlar → reparar o escalar
+bun run cosa verify COSA-001 --model <id>               # checkout limpio + dictamen independiente
+```
+
+| Paso | Qué hace | Termina en |
+|---|---|---|
+| `cosa run` | Lanza una sesión nueva del implementador por intento, registra su parche como una revisión, corre los `ci_checks` del paquete y, si alguno falla, le devuelve el control fallido con su salida | `verificar` (0), `bloqueado` (1) o `escalar` (2) |
+| `cosa verify` | Crea un checkout limpio del candidato y otro de la revisión de congelamiento, corre los controles con la herramienta del congelamiento y pide un dictamen a un agente en otra sesión | `favorable` (0), `desfavorable` (1) o `pendiente` (2) |
+
+Tres reglas sostienen que la herramienta pueda cambiarse a sí misma:
+
+1. **La herramienta es un dominio.** `manifests/herramienta.yaml` declara sus capacidades, con contrato en `contracts/herramienta/` y oráculo en `tests/acceptance/herramienta/`.
+2. **El candidato no se evalúa con su propia herramienta.** `cosa verify` toma los controles y el registro de comprobaciones de la revisión de congelamiento. Un parche que anule `cosa scope` igual se mide con el `cosa scope` anterior.
+3. **El presupuesto es del paquete.** Intentos y tiempo se leen de la evidencia en `.cosa/runs/`, así que relanzar `cosa run` no los reinicia.
+
+La rama `cosa/COSA-001` trae el primer paquete pensado para que lo construya un agente: el comando `cosa impact`.
+
 ## Controles de la sección 7
 
 | Control | En esta semilla |
@@ -71,11 +98,11 @@ git checkout -q main                                      # volver
 | Contrato | `tests/acceptance/`, resuelto por `cosa/checks.yaml` |
 | Regresión | `bun test` |
 | Seguridad | `cosa secrets`: patrones básicos de secretos. Mínimo, a reemplazar |
-| Evidencia | Esquema y guía en `cosa/evidence/`. Sin automatizar |
+| Evidencia | `cosa run` y `cosa verify` escriben un registro por intento en `.cosa/runs/<paquete>/` |
 
 ## Usarla para un sistema propio
 
-1. Borrar el ejemplo: `src/*`, `tests/*`, `contracts/*`, `manifests/*`, `cosa/packages/COT-014.yaml` y las entradas `contract.*` de `cosa/checks.yaml`.
+1. Borrar los dominios de ejemplo (`pedidos` y `promociones`): sus carpetas en `src/`, `contracts/`, `tests/acceptance/` y `tests/unit/`, sus manifiestos, sus entradas en `cosa/index.yaml` y `cosa/checks.yaml`, y `cosa/packages/COT-014.yaml`. Conservar el dominio `herramienta`. El oráculo `tests/acceptance/herramienta/discover.test.ts` usa esos dominios como datos: adaptarlo a los propios.
 2. Escribir `cosa/index.yaml` con los dominios reales y un manifiesto por dominio.
 3. Ajustar `cosa/budgets.yaml` al modelo elegido y subir la versión del perfil.
 4. Si el código no es TypeScript o JavaScript, adaptar la detección de imports en `tools/cosa/validate.ts`. El resto de la herramienta no depende del lenguaje.
@@ -85,7 +112,9 @@ git checkout -q main                                      # volver
 
 ## Qué no trae
 
-- Un orquestador que lance agentes, cuente intentos, tiempo y costo, y corte al agotar el presupuesto. Los límites están declarados; hacerlos cumplir queda fuera de la semilla.
+- Límite de costo. `cosa run` hace cumplir intentos y tiempo, pero fx no informa costo, así que `usd_max` queda declarado sin controlar. Los tokens se registran cuando el runtime los informa.
+- Planificador automático. Los paquetes los prepara y congela una persona o un agente principal; `cosa run` empieza desde un paquete ya congelado.
+- Conteo del contexto por llamada. `cosa context` estima el paquete antes de lanzarlo; lo que el agente abre durante la sesión no se mide.
 - El arnés del piloto comparativo de la sección 9. Esta semilla es la base B de ese diseño; no aporta resultados empíricos.
 - Verificación de cruces no estáticos (eventos, datos compartidos, configuración, carga dinámica). Se pueden declarar en el manifiesto, pero la herramienta solo observa imports relativos.
 

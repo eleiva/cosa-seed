@@ -1,10 +1,10 @@
-// Pruebas de la herramienta sobre repositorios mínimos creados en un directorio temporal.
+// ORÁCULO PROTEGIDO de contract.herramienta.validar. Pruebas sobre repositorios mínimos creados en un directorio temporal.
 import { afterAll, describe, expect, test } from "bun:test";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { stringify } from "yaml";
-import { validate } from "../validate";
+import { validate } from "../../../tools/cosa/validate";
 
 const REPO = join(import.meta.dir, "../../..");
 const temps: string[] = [];

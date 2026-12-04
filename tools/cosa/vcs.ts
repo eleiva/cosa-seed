@@ -16,6 +16,14 @@ export interface Vcs {
   readAt(revision: string, path: string): string | undefined;
   /** Archivos versionados en el árbol de trabajo, o undefined si no hay repositorio. */
   trackedFiles(): string[] | undefined;
+  /** El árbol de trabajo (o el checkout en `dir`) no tiene cambios sin registrar. */
+  isClean(dir?: string): boolean;
+  /** Registra todos los cambios del árbol de trabajo como una revisión nueva y la devuelve. */
+  commitAll(message: string): string;
+  /** Deja en `dir` un checkout limpio de `revision`, con acceso al historial. */
+  materialize(revision: string, dir: string): boolean;
+  /** Elimina un checkout creado con `materialize`. */
+  dispose(dir: string): void;
 }
 
 export function gitVcs(root: string): Vcs {
@@ -47,6 +55,21 @@ export function gitVcs(root: string): Vcs {
     trackedFiles() {
       const r = git(["ls-files"]);
       return r.ok && r.out.trim() ? lines(r.out) : undefined;
+    },
+    isClean(dir) {
+      const r = dir ? git(["-C", dir, "status", "--porcelain"]) : git(["status", "--porcelain"]);
+      return r.ok && r.out.trim() === "";
+    },
+    commitAll(message) {
+      git(["add", "-A"]);
+      git(["commit", "-q", "-m", message]);
+      return git(["rev-parse", "HEAD"]).out.trim();
+    },
+    materialize(revision, dir) {
+      return git(["worktree", "add", "-q", "--detach", dir, revision]).ok;
+    },
+    dispose(dir) {
+      git(["worktree", "remove", "--force", dir]);
     },
   };
 }

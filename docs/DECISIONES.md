@@ -44,3 +44,20 @@ La especificación deja varios puntos libres o sin resolver. Esto es lo que elig
 Propuesta de texto: reemplazar "commit" por "revisión" en las secciones 5 a 8, renombrar `base_commit` a `base_revision` con un identificador opaco, y exigir que el sistema de control de versiones ofrezca esas operaciones, sin nombrar ninguno.
 
 La semilla ya está preparada: `tools/cosa/vcs.ts` define la interfaz `Vcs` con esas operaciones (más el listado de archivos versionados que usa `cosa secrets`) y `gitVcs` es la única implementación incluida. `cosa scope` no llama a git en ningún otro lugar, y `tools/cosa/tests/scope.test.ts` lo ejercita con un historial en memoria. En v0.1 el campo del paquete sigue llamándose `base_commit` y su esquema exige un SHA hexadecimal; cambiarlo es parte de la v0.2.
+
+
+## Autoconstrucción
+
+**La herramienta dentro del perímetro.** `tools/cosa` dejó de ser una ruta protegida fuera de COSA y pasó a ser el dominio `herramienta`, con manifiesto, contratos y oráculos. La especificación no dice nada sobre el estatus de la propia herramienta; sin esto, COSA no podría aplicarse a sí misma.
+
+**Quién controla al que controla.** Si el implementador puede editar la herramienta, puede editar el control que lo mide. La semilla lo resuelve como un compilador que se compila a sí mismo: `cosa verify` corre los controles con la herramienta de la revisión de congelamiento, anterior al parche. `tests/acceptance/herramienta/verify.test.ts` lo prueba con un candidato que anula su propio control de alcance. Propuesta para v0.2: exigir que los controles de aceptación se ejecuten con herramientas y políticas de una revisión anterior al candidato.
+
+**Capacidades que todavía no existen.** Un paquete con `reuse.decision: crear` nombra una capacidad que no está en ningún manifiesto. `cosa validate` lo admite si el identificador empieza con el dominio del paquete; el implementador la declara en el manifiesto como parte del parche. La v0.1 no contempla el caso.
+
+**Dónde vive la evidencia.** En `.cosa/runs/`, fuera del control de versiones. Versionarla en la misma rama haría que el registro del intento forme parte del parche que el control de alcance está midiendo.
+
+**Runtime de agentes detrás de una interfaz.** `tools/cosa/runner.ts` define `Runner`; `fxRunner` invoca `fx ask --json --no-save --permission-mode auto`. fx está en 0.0.x y su interfaz puede cambiar: el adaptador es el único lugar a tocar.
+
+**Lo que fx no permite hacer cumplir.** No informa costo, así que `usd_max` no se controla. Su modo de permisos es por acción y no por lista de rutas, de modo que el alcance se comprueba después, sobre el parche, y no durante la sesión.
+
+**Reparar tras salirse del alcance.** La especificación manda escalar "si una reparación requiere ampliar alcance". La semilla distingue: un parche que tocó una ruta no autorizada vuelve al implementador para que la revierta; si el mismo control falla otra vez, escala.

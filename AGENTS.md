@@ -21,13 +21,16 @@ Tu rol lo fija quien te invoca. Leé solo el archivo de tu rol:
 | Implementador | `cosa/roles/implementador.md` | Parche dentro de `write_allowlist` |
 | Verificador | `cosa/roles/verificador.md` | Dictamen vinculado al commit candidato |
 
+Cuando `cosa run` o `cosa verify` te invocan, tu rol y tu paquete vienen en la instrucción.
+
 Si no te asignaron rol ni paquete y te piden un cambio de comportamiento, actuá como planificador y no edites código hasta que exista un paquete congelado.
 
 ## Reglas que CI hace cumplir
 
 - Todo cruce entre dominios pasa por el punto de entrada de una capacidad `public` del dominio propietario y está declarado en `dependencies` del manifiesto que lo usa.
 - El grafo entre dominios hermanos es acíclico.
-- El implementador solo toca las rutas de `write_allowlist`. Nunca toca `tests/acceptance/`, `cosa/packages/`, `cosa/policy.yaml`, `cosa/checks.yaml`, `cosa/budgets.yaml`, `cosa/schemas/`, `tools/cosa/` ni `.github/workflows/`.
+- El implementador solo toca las rutas de `write_allowlist`. Nunca toca `tests/acceptance/`, `cosa/packages/`, `cosa/policy.yaml`, `cosa/checks.yaml`, `cosa/budgets.yaml`, `cosa/schemas/` ni `.github/workflows/`.
+- La herramienta (`tools/cosa/`) es un dominio más: se cambia con un paquete, igual que el resto. La verificación corre los controles con la herramienta de la revisión de congelamiento, así que un parche no puede aprobarse debilitando su propio control.
 - Antes de crear una capacidad pública hay que registrar candidatos examinados y decidir entre reutilizar, componer, extender o crear.
 
 ## Comandos
@@ -41,6 +44,8 @@ bun run cosa validate              # control Estructura
 bun run cosa scope <paquete>       # control Alcance
 bun run cosa secrets               # control Seguridad mínimo
 bun test                           # regresión completa
+bun run cosa run <paquete>         # lanza al implementador con fx y repara o escala
+bun run cosa verify <paquete>      # verificación independiente con dictamen
 ```
 
 ## Cuándo detenerte

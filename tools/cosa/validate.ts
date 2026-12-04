@@ -181,8 +181,10 @@ export function validate(root: string, today = new Date()): Finding[] {
     if (!rel.endsWith(`/${p.id}.yaml`)) err("package", rel, `El archivo debe llamarse ${p.id}.yaml`);
     const cap = caps.get(p.capability);
     if (!byId.has(p.domain)) err("package", rel, `El dominio "${p.domain}" no existe`);
-    if (!cap) err("package", rel, `La capacidad "${p.capability}" no existe`);
-    else if (cap.domain.id !== p.domain) err("package", rel, `"${p.capability}" no pertenece a "${p.domain}"`);
+    const creating = (p.reuse as { decision?: string } | undefined)?.decision === "crear";
+    if (!cap && !creating) err("package", rel, `La capacidad "${p.capability}" no existe`);
+    else if (!cap && !p.capability.startsWith(`${p.domain}.`)) err("package", rel, `La capacidad nueva "${p.capability}" debe empezar con "${p.domain}."`);
+    else if (cap && cap.domain.id !== p.domain) err("package", rel, `"${p.capability}" no pertenece a "${p.domain}"`);
     for (const f of p.read_first) if (!isFile(root, f)) err("unresolved-path", rel, `read_first: no existe "${f}"`);
     const [name, version] = p.budgets.split("@");
     const profile = profiles[name!];

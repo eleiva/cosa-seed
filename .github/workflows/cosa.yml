@@ -23,10 +23,24 @@ jobs:
         run: bun run cosa secrets
       - name: Contrato y regresión
         run: bun test
-      - name: Alcance
-        # Convención: la rama de un paquete se llama cosa/<ID>, por ejemplo cosa/COT-014.
+      - name: Alcance y controles con herramienta confiable
+        # Convención: la rama de un paquete se llama cosa/<ID>, por ejemplo cosa/COSA-001.
+        # La herramienta se toma de la rama base, no del candidato. Sin agente, el dictamen
+        # queda pendiente (código 2) aunque los controles aprueben: eso no rompe el job.
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'cosa/')
         env:
           HEAD_REF: ${{ github.head_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: bun run cosa scope "${HEAD_REF#cosa/}" --head "$HEAD_SHA"
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "origin/$BASE_REF"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/base/node_modules"
+          COSA_ROOT="$GITHUB_WORKSPACE" bun "$RUNNER_TEMP/base/tools/cosa/cli.ts" verify "${HEAD_REF#cosa/}" --head "$HEAD_SHA" --no-agent || [ $? -eq 2 ]
+      - name: Publicar evidencia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cosa-runs
+          path: .cosa/runs
+          if-no-files-found: ignore
+          include-hidden-files: true

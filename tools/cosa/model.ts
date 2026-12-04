@@ -93,3 +93,12 @@ export function capabilityIndex(manifests: Manifest[]): Map<string, { cap: Capab
   for (const m of manifests) for (const c of m.capabilities) map.set(c.id, { cap: c, domain: m });
   return map;
 }
+
+/** Resultado de un comando: líneas para mostrar y si el control aprueba. */
+export interface Result { ok: boolean; lines: string[] }
+
+export function loadManifests(root: string): { index: Index; manifests: Manifest[]; paths: Map<string, string> } {
+  const index = readYaml<Index>(root, PATHS.index);
+  const paths = new Map(index.domains.map((d) => [d.id, d.manifest]));
+  return { index, manifests: index.domains.map((d) => readYaml<Manifest>(root, d.manifest)), paths };
+}

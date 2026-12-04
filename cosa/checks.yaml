@@ -26,3 +26,27 @@ checks:
     kind: acceptance
     command: bun test tests/acceptance/promociones/calcular_descuento.test.ts
     paths: [tests/acceptance/promociones/calcular_descuento.test.ts]
+  contract.herramienta.validar:
+    kind: acceptance
+    command: bun test tests/acceptance/herramienta/validate.test.ts
+    paths: [tests/acceptance/herramienta/validate.test.ts]
+  contract.herramienta.descubrir:
+    kind: acceptance
+    command: bun test tests/acceptance/herramienta/discover.test.ts
+    paths: [tests/acceptance/herramienta/discover.test.ts]
+  contract.herramienta.alcance:
+    kind: acceptance
+    command: bun test tests/acceptance/herramienta/scope.test.ts
+    paths: [tests/acceptance/herramienta/scope.test.ts]
+  contract.herramienta.secretos:
+    kind: acceptance
+    command: bun test tests/acceptance/herramienta/secrets.test.ts
+    paths: [tests/acceptance/herramienta/secrets.test.ts]
+  contract.herramienta.ejecutar:
+    kind: acceptance
+    command: bun test tests/acceptance/herramienta/run.test.ts
+    paths: [tests/acceptance/herramienta/run.test.ts, tests/acceptance/herramienta/fixture.ts]
+  contract.herramienta.verificar:
+    kind: acceptance
+    command: bun test tests/acceptance/herramienta/verify.test.ts
+    paths: [tests/acceptance/herramienta/verify.test.ts, tests/acceptance/herramienta/fixture.ts]
