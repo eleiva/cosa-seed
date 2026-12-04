@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 import { context, find, tree } from "./discover";
+import { impact } from "./impact";
 import type { Result } from "./model";
 import { scope } from "./scope";
 import { run } from "./run";
@@ -20,7 +21,8 @@ const HELP = `cosa — herramienta de la semilla COSA v0.1
   cosa secrets                    Control "Seguridad" mínimo: secretos evidentes
   cosa run <paquete> [--model M]  Lanza al implementador (fx) y repara o escala según el presupuesto
   cosa verify <paquete> [--head R] [--model M] [--no-agent]
-                                  Verificación independiente en checkout limpio, con dictamen`;
+                                  Verificación independiente en checkout limpio, con dictamen
+  cosa impact <capacidad>         Consumidores directos y transitivos de una capacidad`;
 
 /** Valor de una opción `--nombre valor`, y los argumentos posicionales restantes. */
 function option(name: string): string | undefined {
