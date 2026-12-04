@@ -46,7 +46,7 @@ Un paquete está terminado cuando su pull request está integrado con merge comm
 
 | Paquete | Qué | Modelo | Intentos | Minutos | Tokens de entrada (acumulado por sesión) | Resultado |
 |---|---|---|---|---|---|---|
-| COSA-001 | `cosa impact`: consumidores directos y transitivos | gpt-6-luna vía fx | 2 de 3 | 1,75 de 30 | 64.219 + 100.053 | Controles aprobados en el intento 2. Verificador: pendiente por falta de CI local. CI en verde en el pull request #1 |
+| COSA-001 | `cosa impact`: consumidores directos y transitivos | gpt-6-luna vía fx | 2 de 3 | 1,75 de 30 | 64.219 + 100.053 | **Integrado** (pull request #1, merge commit). Controles aprobados en el intento 2. Verificador: pendiente por falta de CI local; CI en verde en el pull request |
 
 ## Hallazgos de COSA-001
 
@@ -88,3 +88,13 @@ Cuando se cumplan las tres:
 - Reescribir la especificación. Los cambios propuestos se anotan en `docs/DECISIONES.md` para la v0.2.
 - Agregar dependencias, cambiar de lenguaje o de runtime de agentes sin que Edu lo pida.
 - Optimizar para que los paquetes pasen. El dato que importa es cuántos pasan sin ayuda.
+
+## Recomendaciones para el crecimiento
+
+Para la forma de trabajar en esta fase:
+
+1. **Anotar cada corrida el mismo día.** La fila del registro y los hallazgos pierden detalle si se escriben después.
+2. **Variar el modelo implementador** en cuanto haya tres paquetes: el mismo paquete con dos modelos es el primer dato comparable y cuesta poco.
+3. **Guardar la evidencia de los paquetes integrados.** Hoy `.cosa/runs/` vive solo en la máquina donde se corrió. Copiarla a `cosa/evidence/` al integrar, o publicarla como artefacto de CI.
+4. **Medir el tiempo de planificación.** Es el costo que todavía no aparece en ningún registro y probablemente el mayor.
+5. **Cerrar la fase con un resumen de una página:** cuántos paquetes, cuántos sin ayuda, qué cambió en la herramienta y qué pasa a la v0.2.

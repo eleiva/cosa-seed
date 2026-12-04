@@ -61,3 +61,13 @@ La semilla ya está preparada: `tools/cosa/vcs.ts` define la interfaz `Vcs` con 
 **Lo que fx no permite hacer cumplir.** No informa costo, así que `usd_max` no se controla. Su modo de permisos es por acción y no por lista de rutas, de modo que el alcance se comprueba después, sobre el parche, y no durante la sesión.
 
 **Reparar tras salirse del alcance.** La especificación manda escalar "si una reparación requiere ampliar alcance". La semilla distingue: un parche que tocó una ruta no autorizada vuelve al implementador para que la revierta; si el mismo control falla otra vez, escala.
+
+## Recomendaciones para el crecimiento
+
+Para la especificación y para este registro:
+
+1. **Numerar las decisiones.** Hoy son párrafos. Con un identificador (`D-001`, `D-002`) se pueden citar desde un paquete, un commit o una discusión.
+2. **Publicar la v0.2 cuando haya tres paquetes integrados,** no antes. Las propuestas de este archivo salieron de implementar; conviene que también pasen por el uso.
+3. **Separar lo normativo de lo propuesto.** La especificación mezcla requisitos (DEBE) con valores sugeridos y con el diseño del piloto. Tres documentos cortos se leen y se discuten mejor que uno largo.
+4. **Escribir una suite de conformidad.** Un conjunto de repositorios mínimos, válidos e inválidos, contra el que cualquier implementación de la herramienta pueda probarse. Las pruebas de `tests/acceptance/herramienta/` son el comienzo.
+5. **Registrar también lo descartado.** Qué se consideró y por qué no, para no volver a discutirlo.
