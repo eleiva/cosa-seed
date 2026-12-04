@@ -41,6 +41,7 @@ describe("autorrestricción del agente principal", () => {
       expect(edit(root, p)).toBe("allow");
     }
     expect(edit(root, join(root, "docs/nota.md"))).toBe("allow"); // también con ruta absoluta
+    expect(edit(root, "apps/web/public/index.html")).toBe("allow"); // contenido de la página
   });
 
   test("no puede editar las rutas del implementador", () => {
@@ -51,7 +52,7 @@ describe("autorrestricción del agente principal", () => {
   });
 
   test("los archivos de gobierno requieren aprobación de la persona", () => {
-    for (const p of ["cosa/policy.yaml", "cosa/budgets.yaml", "cosa/schemas/package.schema.json", "cosa/roles/verificador.md", ".github/workflows/cosa.yml", ".claude/settings.json", "AGENTS.md", "CLAUDE.md", "bun.lock"]) {
+    for (const p of ["cosa/policy.yaml", "cosa/budgets.yaml", "cosa/schemas/package.schema.json", "cosa/roles/verificador.md", ".github/workflows/cosa.yml", ".claude/settings.json", "AGENTS.md", "CLAUDE.md", "bun.lock", "turbo.json", "apps/web/server.ts", "apps/otra/package.json", "cosa/roles/principal.md", "cosa/evidence/COSA-001/r1-implementador-01.yaml"]) {
       expect(edit(root, p)).toBe("ask");
     }
   });
@@ -109,6 +110,7 @@ describe("autorrestricción del agente principal", () => {
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("AGENTE PRINCIPAL");
     expect(r.stdout).toContain("docs/FASE-2.md");
+    expect(r.stdout).toContain("cosa/roles/principal.md");
     expect(r.stdout).toContain("COT-014");
   });
 });

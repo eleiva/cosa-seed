@@ -225,7 +225,7 @@ El mismo modelo puede cumplir varios roles en sesiones distintas. Lo que COSA no
 
 **Sin ataduras.** El control de versiones y el runtime de agentes están detrás de interfaces. Hoy son git y [fx](https://fx.sh); cambiar cualquiera de los dos es tocar un archivo. No depende de un proveedor de modelos.
 
-**Autorrestricción del agente principal.** Cuando Claude Code trabaja como planificador, un hook le impide editar el código que le corresponde al implementador y le hace pedir aprobación para tocar políticas.
+**Autorrestricción del agente principal.** El agente que conversa con la persona sigue un rol que le prohíbe implementar. En Claude Code, además, un hook le impide editar el código del implementador y le hace pedir aprobación para tocar políticas.
 
 **Adopción parcial.** Se puede aplicar a una parte de un repositorio declarando el perímetro.
 

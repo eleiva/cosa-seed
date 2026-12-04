@@ -44,7 +44,7 @@ th{font-family:var(--display);font-size:14px;letter-spacing:.04em;text-transform
 .hero{padding:44px 0 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:center}
 .hero h1{font-size:clamp(46px,8vw,92px);font-weight:800;letter-spacing:-.03em}
 .hero .sub{font:600 15px var(--mono);color:var(--muted);margin:10px 0 18px}
-.field{display:grid;grid-template-columns:repeat(15,1fr);gap:5px}
+.field{display:grid;grid-template-columns:repeat(17,1fr);gap:5px}
 .field i{aspect-ratio:1;border-radius:3px;background:var(--line);transition:background .35s,transform .35s,box-shadow .35s}
 .field i.r{background:var(--read);transform:scale(1.12)}
 .field i.w{background:var(--write);transform:scale(1.12)}
@@ -70,10 +70,10 @@ figure{margin:0}
   </div>
   <figure class="fig">
     <div class="row" style="justify-content:space-between;align-items:flex-end">
-      <div><span class="count" id="heroCount">7</span> <span class="mono">de 75 archivos</span></div>
+      <div><span class="count" id="heroCount">7</span> <span class="mono">de 85 archivos</span></div>
       <div class="mono num" id="heroTokens">2.303 tokens</div>
     </div>
-    <div class="field" id="field" style="margin-top:14px" role="img" aria-label="Los 75 archivos de este repositorio. Con COSA el agente abre 7."></div>
+    <div class="field" id="field" style="margin-top:14px" role="img" aria-label="Los 85 archivos de este repositorio. Con COSA el agente abre 7."></div>
     <div class="key"><span><b style="background:var(--read)"></b>lee</span><span><b style="background:var(--write)"></b>puede editar</span><span><b style="box-shadow:inset 0 0 0 2px var(--ink)"></b>prueba protegida</span><span><b style="background:var(--muted)"></b>abre buscando</span></div>
     <figcaption id="heroCap">Cada cuadrado es un archivo real del repositorio de COSA. Para aplicar un descuento al total de una cotización, el paquete <code>COT-014</code> le da al agente estos 7.</figcaption>
   </figure>
@@ -152,8 +152,8 @@ figure{margin:0}
     <figure class="fig">
       <div class="bars">
         <div class="bar"><span>Leído hasta este paso · <b class="num" id="readNow"></b> tokens</span><div class="t"><i id="barNow" style="background:var(--read)"></i></div></div>
-        <div class="bar"><span>Límite por llamada del perfil económico · <b class="num">12.000</b></span><div class="t"><i style="width:20.6%;background:var(--muted)"></i></div></div>
-        <div class="bar"><span>Todo el repositorio · <b class="num">58.305</b></span><div class="t"><i style="width:100%;background:var(--line)"></i></div></div>
+        <div class="bar"><span>Límite por llamada del perfil económico · <b class="num">12.000</b></span><div class="t"><i style="width:16.7%;background:var(--muted)"></i></div></div>
+        <div class="bar"><span>Todo el repositorio · <b class="num">71.866</b></span><div class="t"><i style="width:100%;background:var(--line)"></i></div></div>
       </div>
       <figcaption>Las tres barras usan la misma escala. Los tokens son una estimación (caracteres ÷ 4), no el conteo de un modelo.</figcaption>
     </figure>
@@ -277,7 +277,7 @@ pre.yaml.f span.on[data-g="write"]{border-left-color:var(--write)}
   <div class="two">
     <div><span class="tag y">Probado en este repositorio</span>
       <ul>
-        <li>La herramienta detecta cruces no declarados, accesos a archivos internos, ciclos y parches fuera de alcance. La suite tiene 75 pruebas automáticas.</li>
+        <li>La herramienta detecta cruces no declarados, accesos a archivos internos, ciclos y parches fuera de alcance. La suite tiene 77 pruebas automáticas.</li>
         <li>Un parche que anula su propio control es rechazado igual.</li>
         <li>El flujo completo funciona con un agente real: un paquete, un modelo económico, dos intentos.</li>
       </ul></div>
@@ -340,7 +340,7 @@ const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const fmt = (n) => n.toLocaleString("es-AR");
 
 /* ---- 1. Campo de archivos -------------------------------------------- */
-const FILES = [".claude/hooks/cosa-guard.ts",".claude/settings.json",".github/workflows/cosa.yml",".gitignore","AGENTS.md","CLAUDE.md","LICENSE","LICENSE-docs","README.md","bun.lock","contracts/herramienta/analizar_impacto.md","contracts/herramienta/comprobar_alcance.md","contracts/herramienta/descubrir.md","contracts/herramienta/detectar_secretos.md","contracts/herramienta/ejecutar_paquete.md","contracts/herramienta/validar_estructura.md","contracts/herramienta/verificar_candidato.md","contracts/pedidos/calcular_total.md","contracts/pedidos/confirmar.md","contracts/promociones/calcular_descuento.md","cosa/SPEC.md","cosa/budgets.yaml","cosa/checks.yaml","cosa/evidence/README.md","cosa/exceptions.yaml","cosa/index.yaml","cosa/packages/COSA-001.yaml","cosa/packages/COT-014.yaml","cosa/packages/TEMPLATE.yaml","cosa/policy.yaml","cosa/roles/implementador.md","cosa/roles/planificador.md","cosa/roles/verificador.md","cosa/schemas/evidence.schema.json","cosa/schemas/index.schema.json","cosa/schemas/manifest.schema.json","cosa/schemas/package.schema.json","docs/COSA.md","docs/DECISIONES.md","docs/FASE-2.md","manifests/herramienta.yaml","manifests/pedidos-confirmacion.yaml","manifests/pedidos-cotizacion.yaml","manifests/pedidos.yaml","manifests/promociones.yaml","package.json","src/pedidos/confirmacion/confirmar.ts","src/pedidos/cotizacion/total.ts","src/promociones/calcular_descuento.ts","tests/acceptance/herramienta/discover.test.ts","tests/acceptance/herramienta/fixture.ts","tests/acceptance/herramienta/impact.test.ts","tests/acceptance/herramienta/run.test.ts","tests/acceptance/herramienta/scope.test.ts","tests/acceptance/herramienta/secrets.test.ts","tests/acceptance/herramienta/validate.test.ts","tests/acceptance/herramienta/verify.test.ts","tests/acceptance/pedidos/confirmacion/confirmar.test.ts","tests/acceptance/pedidos/cotizacion/total.test.ts","tests/acceptance/principal/guard.test.ts","tests/acceptance/promociones/calcular_descuento.test.ts","tests/unit/pedidos/cotizacion/total.test.ts","tools/cosa/cli.ts","tools/cosa/controls.ts","tools/cosa/discover.ts","tools/cosa/impact.ts","tools/cosa/model.ts","tools/cosa/run.ts","tools/cosa/runner.ts","tools/cosa/scope.ts","tools/cosa/secrets.ts","tools/cosa/validate.ts","tools/cosa/vcs.ts","tools/cosa/verify.ts","tsconfig.json"];
+const FILES = [".claude/hooks/cosa-guard.ts",".claude/settings.json",".github/workflows/cosa.yml",".gitignore","AGENTS.md","CLAUDE.md","LICENSE","LICENSE-docs","README.md","apps/web/package.json","apps/web/public/index.html","apps/web/server.test.ts","apps/web/server.ts","bun.lock","contracts/herramienta/analizar_impacto.md","contracts/herramienta/comprobar_alcance.md","contracts/herramienta/descubrir.md","contracts/herramienta/detectar_secretos.md","contracts/herramienta/ejecutar_paquete.md","contracts/herramienta/validar_estructura.md","contracts/herramienta/verificar_candidato.md","contracts/pedidos/calcular_total.md","contracts/pedidos/confirmar.md","contracts/promociones/calcular_descuento.md","cosa/SPEC.md","cosa/budgets.yaml","cosa/checks.yaml","cosa/evidence/COSA-001/r1-implementador-01.yaml","cosa/evidence/COSA-001/r1-implementador-02.yaml","cosa/evidence/COSA-001/r1-verificador-01.yaml","cosa/evidence/COSA-001/r1-verificador-02.yaml","cosa/evidence/README.md","cosa/exceptions.yaml","cosa/index.yaml","cosa/packages/COSA-001.yaml","cosa/packages/COT-014.yaml","cosa/packages/TEMPLATE.yaml","cosa/policy.yaml","cosa/roles/implementador.md","cosa/roles/planificador.md","cosa/roles/principal.md","cosa/roles/verificador.md","cosa/schemas/evidence.schema.json","cosa/schemas/index.schema.json","cosa/schemas/manifest.schema.json","cosa/schemas/package.schema.json","docs/COSA.md","docs/DECISIONES.md","docs/FASE-2.md","manifests/herramienta.yaml","manifests/pedidos-confirmacion.yaml","manifests/pedidos-cotizacion.yaml","manifests/pedidos.yaml","manifests/promociones.yaml","package.json","src/pedidos/confirmacion/confirmar.ts","src/pedidos/cotizacion/total.ts","src/promociones/calcular_descuento.ts","tests/acceptance/herramienta/discover.test.ts","tests/acceptance/herramienta/fixture.ts","tests/acceptance/herramienta/impact.test.ts","tests/acceptance/herramienta/run.test.ts","tests/acceptance/herramienta/scope.test.ts","tests/acceptance/herramienta/secrets.test.ts","tests/acceptance/herramienta/validate.test.ts","tests/acceptance/herramienta/verify.test.ts","tests/acceptance/pedidos/confirmacion/confirmar.test.ts","tests/acceptance/pedidos/cotizacion/total.test.ts","tests/acceptance/principal/guard.test.ts","tests/acceptance/promociones/calcular_descuento.test.ts","tests/unit/pedidos/cotizacion/total.test.ts","tools/cosa/cli.ts","tools/cosa/controls.ts","tools/cosa/discover.ts","tools/cosa/impact.ts","tools/cosa/model.ts","tools/cosa/run.ts","tools/cosa/runner.ts","tools/cosa/scope.ts","tools/cosa/secrets.ts","tools/cosa/validate.ts","tools/cosa/vcs.ts","tools/cosa/verify.ts","tsconfig.json","turbo.json"];
 // Paquete COT-014, en el orden en que se lee. r = lee, w = puede editar, o = prueba protegida.
 const COT = [["cosa/packages/COT-014.yaml","r",710],["manifests/pedidos-cotizacion.yaml","w",164],["contracts/pedidos/calcular_total.md","r",362],["contracts/promociones/calcular_descuento.md","r",230],["src/pedidos/cotizacion/total.ts","w",265],["tests/unit/pedidos/cotizacion/total.test.ts","w",189],["tests/acceptance/pedidos/cotizacion/total.test.ts","o",383]];
 // Sin mapa: una búsqueda plausible, ilustrativa. Abre lo que suena relacionado.
@@ -356,7 +356,7 @@ function hero(mode, animate) {
   $("heroCap").innerHTML = mode === "cosa"
     ? "Cada cuadrado es un archivo real del repositorio de COSA. Para aplicar un descuento al total de una cotización, el paquete <code>COT-014</code> le da al agente estos 7."
     : "Sin un mapa, el agente abre lo que suena relacionado hasta creer que entendió. Este recorrido es <b>ilustrativo</b>, no una medición: cuánto contexto ahorra COSA es justo lo que falta medir.";
-  $("field").setAttribute("aria-label", mode === "cosa" ? "Los 75 archivos de este repositorio. Con COSA el agente abre 7." : "Los 75 archivos de este repositorio. Sin mapa, el agente abre 22 en un recorrido ilustrativo.");
+  $("field").setAttribute("aria-label", mode === "cosa" ? "Los 85 archivos de este repositorio. Con COSA el agente abre 7." : "Los 85 archivos de este repositorio. Sin mapa, el agente abre 22 en un recorrido ilustrativo.");
   let i = 0;
   const show = () => {
     const [f, k] = seq[i++];
@@ -428,7 +428,7 @@ function step(n) {
   stepBtns.forEach((b, i) => b.setAttribute("aria-pressed", i === n));
   let sum = 0;
   CTX.forEach(([, t, s], i) => { fileEls[i].classList.toggle("on", s <= n); fileEls[i].classList.toggle("now", s === n); if (s <= n) sum += t; });
-  $("readNow").textContent = fmt(sum); $("barNow").style.width = (sum / 58305 * 100).toFixed(2) + "%";
+  $("readNow").textContent = fmt(sum); $("barNow").style.width = (sum / 71866 * 100).toFixed(2) + "%";
 }
 step(3);
 

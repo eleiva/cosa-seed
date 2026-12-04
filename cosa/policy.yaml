@@ -36,7 +36,10 @@ principal:
     - cosa/checks.yaml
     - docs/**
     - README.md
+    - apps/web/public/**
   ask:
+    - apps/**
+    - turbo.json
     - cosa/policy.yaml
     - cosa/budgets.yaml
     - cosa/exceptions.yaml

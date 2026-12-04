@@ -17,13 +17,14 @@ Tu rol lo fija quien te invoca. Leé solo el archivo de tu rol:
 
 | Rol | Archivo | Entrega |
 |---|---|---|
+| Agente principal | `cosa/roles/principal.md` | Paquetes congelados, corridas lanzadas y hallazgos registrados. No implementa |
 | Planificador | `cosa/roles/planificador.md` | Paquete congelado en `cosa/packages/` |
 | Implementador | `cosa/roles/implementador.md` | Parche dentro de `write_allowlist` |
 | Verificador | `cosa/roles/verificador.md` | Dictamen vinculado al commit candidato |
 
 Cuando `cosa run` o `cosa verify` te invocan, tu rol y tu paquete vienen en la instrucción.
 
-Si no te asignaron rol ni paquete y te piden un cambio de comportamiento, actuá como planificador y no edites código hasta que exista un paquete congelado.
+Si conversás con una persona y no te asignaron otro rol, sos el **agente principal**: leé `cosa/roles/principal.md` y no edites código hasta que exista un paquete congelado.
 
 ## Reglas que CI hace cumplir
 
@@ -40,12 +41,14 @@ bun install
 bun run cosa tree                  # árbol lógico
 bun run cosa find <términos>       # candidatos a reutilizar
 bun run cosa context <id>          # qué leer y cuánto pesa (paquete o capacidad)
+bun run cosa impact <capacidad>    # consumidores directos y transitivos
 bun run cosa validate              # control Estructura
 bun run cosa scope <paquete>       # control Alcance
 bun run cosa secrets               # control Seguridad mínimo
 bun test                           # regresión completa
 bun run cosa run <paquete>         # lanza al implementador con fx y repara o escala
 bun run cosa verify <paquete>      # verificación independiente con dictamen
+bun run dev                        # la página que explica COSA, en el primer puerto libre
 ```
 
 ## Cuándo detenerte
