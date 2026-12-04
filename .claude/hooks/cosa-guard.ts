@@ -55,7 +55,7 @@ if (process.argv[2] === "session") {
   const runs = (id: string) => { const d = join(root, ".cosa/runs", id); return existsSync(d) ? readdirSync(d).length : 0; };
   console.log([
     "Repositorio COSA. En esta sesión sos el AGENTE PRINCIPAL y PLANIFICADOR, no el implementador.",
-    "Leé CLAUDE.md (rol y límites) y docs/FASE-2.md (objetivo, pendientes y protocolo) antes de proponer nada.",
+    "Leé cosa/roles/principal.md (rol y límites) y docs/FASE-2.md (objetivo, pendientes y protocolo) antes de proponer nada.",
     `Rama actual: ${git("branch", "--show-current") || "(sin rama)"} · modo mantenimiento: ${maintenance ? "ACTIVO" : "no"}`,
     `Paquetes: ${packages.map((p) => `${p} (${runs(p)} registros de evidencia)`).join(", ") || "ninguno"}`,
     "Un hook revisa cada edición y cada commit contra cosa/policy.yaml (sección principal). Si te bloquea, no lo esquives con otro comando: es la señal de que el cambio va por un paquete o necesita aprobación.",

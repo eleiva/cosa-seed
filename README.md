@@ -25,7 +25,7 @@ Los agentes entran por [`AGENTS.md`](AGENTS.md). `CLAUDE.md` lo importa.
 
 ```text
 AGENTS.md                 Protocolo de descubrimiento y reglas para agentes
-CLAUDE.md                 Rol y límites del agente principal (Claude Code)
+CLAUDE.md                 Particularidades de Claude Code (el rol está en cosa/roles/principal.md)
 .claude/                  Hook que aplica esos límites antes de cada edición y commit
 cosa/
   SPEC.md                 Especificación COSA v0.1
@@ -35,8 +35,8 @@ cosa/
   budgets.yaml            Perfiles de presupuesto versionados
   exceptions.yaml         Excepciones heredadas con responsable y vencimiento
   packages/               Paquetes de trabajo congelados + TEMPLATE.yaml
-  roles/                  Instrucciones de planificador, implementador y verificador
-  evidence/               Registros por intento
+  roles/                  Instrucciones de agente principal, planificador, implementador y verificador
+  evidence/               Registros por intento de los paquetes integrados
   schemas/                Esquemas JSON de índice, manifiesto, paquete y evidencia
 manifests/                Un manifiesto por dominio
 contracts/                Contratos públicos de las capacidades
@@ -85,7 +85,7 @@ bun run dev      # corre la tarea dev de todas las aplicaciones, con la interfaz
 - **Para agregar una aplicación:** crear `apps/<nombre>/package.json` con un script `dev` y correr `bun install`. Turborepo la toma sola.
 - **En la interfaz:** flechas para cambiar de tarea, `Enter` para interactuar con ella y `Ctrl+C` para salir.
 
-La herramienta sigue en `tools/cosa/` y se usa igual que antes con `bun run cosa`.
+`apps/` está declarado fuera del perímetro de COSA en `cosa/index.yaml`: no se le exigen manifiestos ni contratos. La herramienta sigue en `tools/cosa/` y se usa igual que antes con `bun run cosa`.
 
 ## Autoconstrucción
 

@@ -2,6 +2,11 @@
 # Enumera dominios, responsabilidades y rutas a sus manifiestos. Nada más.
 cosa: "0.1"
 system: tienda-ejemplo
+perimeter:
+  # Rutas fuera del perímetro COSA: no se les exige manifiesto ni contrato.
+  outside:
+    - path: apps
+      note: Aplicaciones del monorepo. apps/web es la página que explica COSA.
 domains:
   - id: pedidos
     responsibility: Ciclo de vida de un pedido, desde la cotización hasta la confirmación

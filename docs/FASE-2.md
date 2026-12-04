@@ -17,7 +17,7 @@ El producto de la fase son dos cosas: las capacidades nuevas de la herramienta y
 | Rol | Quién | Cómo |
 |---|---|---|
 | Persona | Edu | Define qué hace falta, aprueba alcance y gobierno, integra |
-| Agente principal y planificador | Claude Code | Descubre, planifica, congela, lanza, lee evidencia. No implementa (`CLAUDE.md`) |
+| Agente principal y planificador | Claude Code o fx | Descubre, planifica, congela, lanza, lee evidencia. No implementa (`cosa/roles/principal.md`) |
 | Implementador | Modelo económico | `bun run cosa run <ID> --model <id>` |
 | Verificador | Otro modelo, y Edu al integrar | `bun run cosa verify <ID> --model <otro-id>` |
 
@@ -65,22 +65,34 @@ Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* 
 
 | # | Pendiente | Tipo | Origen |
 |---|---|---|---|
-| 1 | Lockfile compatible y versión de Bun fijada. **Hecho en parte:** `packageManager` en `bun@1.3.14` y lockfile regenerado con esa versión. Falta fijar la misma versión en el workflow | Gobierno | Hallazgo 4 |
+| 1 | ~~Lockfile compatible y versión de Bun fijada~~ **Hecho:** `packageManager`, lockfile y workflow en Bun 1.3.14 | Gobierno | Hallazgo 4 |
 | 2 | `cosa verify` se niega a correr sin parche y lo dice | Paquete (`herramienta.verificar_candidato`) | Hallazgo 3 |
 | 3 | El verificador acepta los controles de `cosa verify` como resultado del commit exacto cuando no hay CI publicado | Paquete (instrucción en `tools/cosa/verify.ts`) más gobierno (`cosa/roles/verificador.md`) | Hallazgo 2 |
 | 4 | Decidir si la prueba de trabajo es obligatoria y decirlo en la plantilla de paquete | Gobierno (plantilla y rol) | Hallazgo 7 |
 | 5 | Acciones del workflow en versiones con Node.js vigente | Gobierno | Hallazgo 8 |
 | 6 | Medir contexto por llamada (por ejemplo con `fx ask --stream-events`) y registrarlo en la evidencia | Paquete, antes investigar qué informa fx | Hallazgo 5 |
 | 7 | `cosa plan`: borrador de paquete a partir de un objetivo y una capacidad | Paquete grande, probablemente dos | Cuello de botella de la fase 3 |
+| 9 | `cosa help` lista `impact` al final, después de `verify`. Cosmético; lo dejó así el implementador de COSA-001 | Paquete chico (`tools/cosa/cli.ts`) | Revisión final |
 | 8 | Adopción parcial ejercitada: perímetro declarado y excepciones heredadas sobre un repositorio de prueba | Paquete más documentación | Requisito de la fase 3 |
 
-## Decisiones de gobierno pendientes por el monorepo
+## Si el agente principal es fx
 
-Al sumar `apps/` y Turborepo quedaron tres cambios que tocan archivos de gobierno y esperan aprobación de Edu:
+El rol vive en `cosa/roles/principal.md` y `AGENTS.md` lo referencia, así que fx lo encuentra igual que Claude Code. Lo que cambia es quién te frena:
 
-1. **Perímetro:** declarar `apps` en `perimeter.outside` de `cosa/index.yaml`, para dejar escrito que a las aplicaciones no se les exige manifiesto ni contrato.
-2. **Política del agente principal:** hoy `apps/` cae en la regla por defecto y el hook la trata como ruta del implementador. Propuesta: `apps/web/public/**` editable como documentación, y el resto de `apps/**` más `turbo.json` como gobierno.
-3. **CI:** fijar `bun-version: 1.3.14` en `.github/workflows/cosa.yml`, igual que `packageManager`.
+- **El hook de `.claude/` solo corre en Claude Code.** Con fx nada impide editar `tools/cosa/` o `src/` a mano durante la sesión. La defensa que queda es la de siempre: `cosa scope`, `cosa verify` y CI sobre la rama del paquete.
+- **Luna como implementador está probada** (`COSA-001`). Como planificador no: escribir un paquete, su contrato y su oráculo es la parte que más criterio pide. Revisá el paquete a mano antes de congelarlo, o planificá con un modelo más capaz.
+- **El verificador no debería ser el mismo modelo** que implementó: `bun run cosa verify <ID> --model <otro-id>`.
+
+Para abrir una sesión de planificación con fx alcanza con:
+
+```text
+Sos el agente principal de este repositorio COSA. Seguí cosa/roles/principal.md
+y docs/FASE-2.md. Prepará el paquete del pendiente N y mostrámelo antes de congelarlo.
+```
+
+## Evidencia
+
+La de cada paquete integrado se copia de `.cosa/runs/<ID>/` a `cosa/evidence/<ID>/`. `COSA-001` ya está ahí: cuatro registros, dos del implementador y dos del verificador. El primer registro del verificador es la corrida sin parche del hallazgo 3.
 
 ## Cuándo pasar a la fase 3
 
@@ -103,6 +115,6 @@ Para la forma de trabajar en esta fase:
 
 1. **Anotar cada corrida el mismo día.** La fila del registro y los hallazgos pierden detalle si se escriben después.
 2. **Variar el modelo implementador** en cuanto haya tres paquetes: el mismo paquete con dos modelos es el primer dato comparable y cuesta poco.
-3. **Guardar la evidencia de los paquetes integrados.** Hoy `.cosa/runs/` vive solo en la máquina donde se corrió. Copiarla a `cosa/evidence/` al integrar, o publicarla como artefacto de CI.
+3. **Guardar la evidencia de cada paquete al integrarlo** en `cosa/evidence/<ID>/`, como se hizo con `COSA-001`.
 4. **Medir el tiempo de planificación.** Es el costo que todavía no aparece en ningún registro y probablemente el mayor.
 5. **Cerrar la fase con un resumen de una página:** cuántos paquetes, cuántos sin ayuda, qué cambió en la herramienta y qué pasa a la v0.2.

@@ -66,7 +66,9 @@ La semilla ya está preparada: `tools/cosa/vcs.ts` define la interfaz `Vcs` con 
 
 **La herramienta no se movió.** Sigue en `tools/cosa/` y en el `package.json` raíz. Moverla a `packages/cosa` cambia las rutas de todos los contratos, del manifiesto y de los oráculos, y la herramienta es un dominio: ese cambio corresponde a un paquete de reorganización, no a un arreglo de infraestructura.
 
-**Las aplicaciones no son dominios.** `apps/web` es presentación de la documentación, sin reglas de negocio; exigirle manifiesto y contrato sería ceremonia. Si una aplicación futura tiene comportamiento propio, entra al perímetro como dominio. Declararlo formalmente en `perimeter.outside` está pendiente de aprobación (ver `docs/FASE-2.md`).
+**Las aplicaciones no son dominios.** `apps/web` es presentación de la documentación, sin reglas de negocio; exigirle manifiesto y contrato sería ceremonia. Si una aplicación futura tiene comportamiento propio, entra al perímetro como dominio. Está declarado en `perimeter.outside` de `cosa/index.yaml`.
+
+**El rol del agente principal es de todos los agentes.** Vivía en `CLAUDE.md`, que solo lee Claude Code. Pasó a `cosa/roles/principal.md`, referenciado desde `AGENTS.md`, para que fx y cualquier otro agente lo sigan. `CLAUDE.md` conserva solo lo propio de Claude Code: el hook.
 
 ## Recomendaciones para el crecimiento
 
