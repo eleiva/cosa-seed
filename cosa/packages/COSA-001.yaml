@@ -1,0 +1,66 @@
+id: COSA-001
+revision: 1
+base_commit: f1186c89c7515b1f724b67efeee3572ff18e279f
+goal: Agregar el comando cosa impact, que lista los consumidores directos y transitivos de una capacidad
+domain: herramienta
+capability: herramienta.analizar_impacto
+read_first:
+  - manifests/herramienta.yaml
+  - contracts/herramienta/analizar_impacto.md
+  - tools/cosa/model.ts
+write_allowlist:
+  - tools/cosa/impact.ts
+  - tools/cosa/cli.ts
+  - manifests/herramienta.yaml
+  - tests/unit/herramienta/impact.test.ts
+out_of_scope:
+  - cambios en los demás comandos o en sus contratos
+  - análisis de imports o de código fuente
+  - cambios en tools/cosa/model.ts
+  - dependencias nuevas en package.json
+reuse:
+  decision: crear
+  searched:
+    terms: [impacto, consumidores, dependencias, afectados]
+    domains: [herramienta, pedidos, pedidos.cotizacion, pedidos.confirmacion, promociones]
+  candidates:
+    - capability: herramienta.descubrir
+      verdict: descartar
+      reason: context lista solo consumidores directos y mezclados con el orden de lectura; su contrato no promete distancia ni cierre transitivo
+    - capability: herramienta.validar_estructura
+      verdict: descartar
+      reason: Recorre dependencias agregadas por dominio para detectar ciclos; no expone consumidores por capacidad
+  note: >-
+    Capacidad nueva en tools/cosa/impact.ts. Reutilizar loadManifests y capabilityIndex de
+    tools/cosa/model.ts para leer los manifiestos, y el tipo Result como base de la salida.
+contract:
+  input: Raíz del repositorio e identificador de una capacidad declarada
+  output: "{ ok, lines, consumers } con consumers = lista de { capability, distance, via } ordenada por distancia y nombre"
+  errors: Capacidad desconocida devuelve ok falso y consumers vacío, sin lanzar excepción
+  effects: ninguno
+setup:
+  - bun install --frozen-lockfile
+preserve:
+  - Los comandos tree, find, context, validate, scope, secrets, run y verify se comportan igual
+  - cosa help sigue listando todos los comandos existentes
+  - cosa validate sigue conforme después de declarar la capacidad en el manifiesto
+allowed_operations:
+  - leer los archivos de read_first y de write_allowlist
+  - crear y editar las rutas de write_allowlist
+  - ejecutar los comandos de acceptance.commands y bun run cosa validate
+acceptance:
+  oracle:
+    check: contract.herramienta.impacto
+    note: La revisión fija es la del commit que congela este paquete
+  cases:
+    - {id: promociones.calcular_descuento, consumers: 2, farthest: pedidos.confirmacion.confirmar, distance: 2}
+    - {id: pedidos.cotizacion.calcular_total, consumers: 1}
+    - {id: pedidos.confirmacion.confirmar, consumers: 0, ok: true}
+    - {id: no.existe, consumers: 0, ok: false}
+  ci_checks: [scope, manifests, contract.herramienta.impacto, regression, security]
+  commands:
+    local: bun test tests/acceptance/herramienta/impact.test.ts tests/unit/herramienta
+    ci: bunx tsc --noEmit && bun run cosa validate && bun run cosa secrets && bun test && bun run cosa scope COSA-001
+deliver: [parche, comprobaciones ejecutadas, resultados, límites alcanzados]
+budgets: economico@1
+stop_if: [contrato contradictorio, ruta adicional, dependencia no autorizada, límite agotado]
