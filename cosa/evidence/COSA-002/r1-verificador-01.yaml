@@ -1,0 +1,77 @@
+package: COSA-002
+revision: 1
+attempt: 1
+role: verificador
+model: gpt-6-sol
+session: checkout limpio
+  /var/folders/0l/t85_dktn1hv9_bzpw_hh976m0000gn/T/cosa-verify-COSA-002-Dm2Oo4/candidato
+base_commit: dd66d676b5b9842741e0b06bf9b23d122599c51a
+candidate_commit: c1871390ac848a031b41e04de060dc4b8361bf96
+context_opened: []
+runtime:
+  name: fx
+  steps: 20
+  tool_calls: 20
+  error: null
+commands:
+  - bun
+    /var/folders/0l/t85_dktn1hv9_bzpw_hh976m0000gn/T/cosa-verify-COSA-002-Dm2Oo4/congelamiento/tools/cosa/cli.ts
+    scope $COSA_PACKAGE
+  - bun
+    /var/folders/0l/t85_dktn1hv9_bzpw_hh976m0000gn/T/cosa-verify-COSA-002-Dm2Oo4/congelamiento/tools/cosa/cli.ts
+    validate
+  - bun test tests/acceptance/herramienta/impact-help.test.ts
+  - bun test
+  - bun
+    /var/folders/0l/t85_dktn1hv9_bzpw_hh976m0000gn/T/cosa-verify-COSA-002-Dm2Oo4/congelamiento/tools/cosa/cli.ts
+    secrets
+environment: bun 1.3.14 · darwin-arm64
+controls:
+  scope:
+    result: aprobado
+  manifests:
+    result: aprobado
+  contract.herramienta.impacto.ayuda:
+    result: aprobado
+  regression:
+    result: aprobado
+  security:
+    result: aprobado
+verified_scope: Controles scope, manifests, contract.herramienta.impacto.ayuda,
+  regression, security con la herramienta de 8849e97e7f y revisión del parche
+  por agente
+verdict: favorable
+duration_minutes: 1.71
+tokens:
+  input: 91784
+  output: 2590
+cost_usd: null
+limits_reached: []
+next_decision: integrar
+summary: >-
+  Verifiqué el candidato c1871390ac848a031b41e04de060dc4b8361bf96 en una sesión
+  independiente, sin modificar archivos. El oráculo ejecuta la CLI real. Una
+  comparación adicional con el texto del congelamiento confirmó que impact es la
+  única línea reubicada: help, la invocación sin comando y el comando
+  desconocido conservan la misma ayuda y sus códigos 0, 0 y 1. También pasaron
+  los casos de impact con argumento ausente y capacidad desconocida.
+
+
+  - bun run cosa scope COSA-002 --head c1871390ac848a031b41e04de060dc4b8361bf96,
+  bun run cosa validate y bun run cosa secrets: aprobaron, código 0.
+
+  - bunx tsc --noEmit && bun run cosa validate && bun run cosa secrets && bun
+  test && bun run cosa scope COSA-002: aprobó, código 0; 79 pruebas, 0 fallos.
+  bun test por separado también aprobó, código 0.
+
+  - git diff --check 8849e97e7f48f5b84ba5c59f41decc956b593ed3
+  c1871390ac848a031b41e04de060dc4b8361bf96: aprobó, código 0. El checkout quedó
+  limpio.
+
+
+  No encontré un defecto ni una condición material fuera del oráculo. GitHub no
+  muestra ejecuciones ni estados para ese SHA, por lo que no pude comparar los
+  resultados locales con CI remoto.
+
+
+  DICTAMEN: favorable
