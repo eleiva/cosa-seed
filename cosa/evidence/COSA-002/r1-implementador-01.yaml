@@ -1,0 +1,53 @@
+package: COSA-002
+revision: 1
+attempt: 1
+role: implementador
+model: gpt-6-luna
+session: ""
+base_commit: dd66d676b5b9842741e0b06bf9b23d122599c51a
+candidate_commit: c1871390ac848a031b41e04de060dc4b8361bf96
+context_opened: []
+runtime:
+  name: fx
+  steps: 16
+  tool_calls: 16
+  error: null
+commands:
+  - bun tools/cosa/cli.ts scope $COSA_PACKAGE
+  - bun tools/cosa/cli.ts validate
+  - bun test tests/acceptance/herramienta/impact-help.test.ts
+  - bun test
+  - bun tools/cosa/cli.ts secrets
+environment: bun 1.3.14 · darwin-arm64
+controls:
+  scope:
+    result: aprobado
+  manifests:
+    result: aprobado
+  contract.herramienta.impacto.ayuda:
+    result: aprobado
+  regression:
+    result: aprobado
+  security:
+    result: aprobado
+duration_minutes: 0.66
+tokens:
+  input: 82485
+  output: 1087
+cost_usd: null
+limits_reached: []
+next_decision: verificar
+summary: >-
+  - Cambié únicamente tools/cosa/cli.ts: cosa impact aparece ahora entre context
+  y validate, sin alterar el despacho.
+
+  - bun install --frozen-lockfile: correcto, sin cambios de dependencias.
+
+  - Los dos tests solicitados: 9 pasaron, 0 fallaron.
+
+  - bun run cosa validate: conforme.
+
+  - bun run cosa scope COSA-002: terminó con código 0, pero informó “sin parche
+  de implementación todavía”; el diff confirma el cambio local autorizado. Queda
+  esa diferencia entre el reporte de scope y el estado del parche para el
+  orquestador.
