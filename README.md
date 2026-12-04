@@ -2,6 +2,8 @@
 
 Repositorio de partida para desarrollar software con una arquitectura orientada al contexto: un agente encuentra, entiende y modifica una capacidad leyendo un subconjunto acotado del código, y CI comprueba que el mapa del sistema sigue siendo verdadero.
 
+**¿Primera vez acá?** Empezá por [la guía de COSA](docs/COSA.md): explica la idea con ejemplos, sin jerga.
+
 La herramienta `cosa` es un dominio más del repositorio y se construye con su propio flujo: un paquete congelado, un agente implementador lanzado con [fx](https://fx.sh) y una verificación independiente. Ver [Autoconstrucción](#autoconstrucción).
 
 Implementa la conformidad mínima de la sección 10 de [`cosa/SPEC.md`](cosa/SPEC.md): índice raíz, manifiestos y contratos versionados, validación de dependencias, perfil de presupuestos, paquetes de trabajo congelados y controles de CI. Trae un sistema de ejemplo con tres dominios y un paquete (`COT-014`) recorrido de punta a punta en el historial de git.
@@ -42,6 +44,7 @@ tests/acceptance/         Oráculos protegidos
 tests/unit/               Pruebas de trabajo editables
 tools/cosa/               Herramienta cosa (dominio `herramienta`): validar, descubrir, ejecutar y verificar
 .cosa/runs/               Evidencia por intento (fuera del control de versiones)
+docs/COSA.md              Guía para personas: qué es COSA y cómo funciona, con ejemplos
 docs/DECISIONES.md        Qué resolvió la semilla donde la especificación deja libertad
 docs/FASE-2.md            Objetivo, protocolo, registro de paquetes y pendientes de la fase actual
 ```
@@ -120,6 +123,18 @@ La rama `cosa/COSA-001` trae el primer paquete pensado para que lo construya un 
 - Conteo del contexto por llamada. `cosa context` estima el paquete antes de lanzarlo; lo que el agente abre durante la sesión no se mide.
 - El arnés del piloto comparativo de la sección 9. Esta semilla es la base B de ese diseño; no aporta resultados empíricos.
 - Verificación de cruces no estáticos (eventos, datos compartidos, configuración, carga dinámica). Se pueden declarar en el manifiesto, pero la herramienta solo observa imports relativos.
+
+## Recomendaciones para el crecimiento
+
+Para este repositorio en particular:
+
+1. **Sacar la herramienta a un paquete instalable.** Mientras viva en `tools/cosa/`, cada proyecto que copie la semilla se queda con una copia que no se actualiza.
+2. **Convertir el ejemplo en plantilla.** Marcar el repositorio como *template* en GitHub y dejar los dominios `pedidos` y `promociones` en una carpeta de ejemplo que se borre con un comando.
+3. **Versionar con etiquetas.** `v0.1.0` para el estado actual; así un paquete o un artículo puede citar una versión fija.
+4. **Fijar la versión de Bun** en `package.json` y en CI. Hoy un lockfile generado con otra versión bloquea a quien llega.
+5. **Agregar `CONTRIBUTING.md`** de una página: cómo proponer un cambio a la herramienta (con un paquete) y cómo proponer uno a la especificación (en `docs/DECISIONES.md`).
+
+Las recomendaciones sobre el proyecto en general están en [la guía](docs/COSA.md#recomendaciones-para-el-crecimiento).
 
 ## Licencia
 
