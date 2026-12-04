@@ -1,0 +1,62 @@
+# Descubrimiento: cosa/index.yaml y manifests/herramienta.yaml ubicaron el dominio
+# y el único candidato de `cosa find help impact`. `cosa context` indicó su
+# contrato y tests/acceptance/herramienta/impact.test.ts, que ya comprueba que
+# la ayuda mencione impact, pero no su ubicación. La capacidad no declara
+# dependencias ni tiene consumidores declarados (`cosa impact`). La búsqueda
+# textual confirmó que tools/cosa/cli.ts llama a tools/cosa/impact.ts y que HELP
+# es compartido por la ayuda explícita, la invocación sin comando y la desconocida.
+# Plantilla, esquema, política, presupuesto, registro de checks y COSA-001:
+# formato, rutas autorizadas, perfil y convenciones del paquete.
+id: COSA-002
+revision: 1
+base_commit: dd66d676b5b9842741e0b06bf9b23d122599c51a
+goal: Mostrar cosa impact inmediatamente después de cosa context y antes de cosa validate en cosa help.
+domain: herramienta
+capability: herramienta.analizar_impacto
+read_first:
+  - manifests/herramienta.yaml
+  - contracts/herramienta/analizar_impacto.md
+write_allowlist:
+  - tools/cosa/cli.ts
+out_of_scope:
+  - lógica o despacho de impact y de los demás comandos
+  - otras modificaciones al texto de ayuda
+  - cambios de manifiestos, dependencias, contratos o pruebas por el implementador
+reuse:
+  decision: extender
+  searched:
+    terms: [help, impact]
+    domains: [pedidos, pedidos.cotizacion, pedidos.confirmacion, promociones, herramienta]
+  candidates:
+    - capability: herramienta.analizar_impacto
+      verdict: usar
+      reason: Su contrato de CLI ya exige que help liste impact; solo se precisa su posición.
+  note: Conservar la capacidad y su punto de entrada; el cambio se limita al listado compartido de la CLI.
+contract:
+  input: cosa help, sin argumentos adicionales.
+  output: Código 0 y el mismo listado por stdout, con la línea de impact entre context y validate.
+  errors: Ningún error nuevo; se conservan los códigos existentes.
+  effects: Ninguno salvo la escritura de ayuda en stdout.
+setup:
+  - bun install --frozen-lockfile
+preserve:
+  - El encabezado, el texto de cada entrada y el orden relativo de las demás entradas de ayuda.
+  - La misma ayuda para invocaciones sin comando o con comando desconocido, con códigos 0 y 1 respectivamente.
+  - El comportamiento de cosa impact y del resto de los comandos fuera de la presentación de ayuda.
+allowed_operations:
+  - leer el contexto del paquete y editar únicamente tools/cosa/cli.ts
+  - preparar el entorno y ejecutar las comprobaciones locales y de CI declaradas
+acceptance:
+  oracle:
+    check: contract.herramienta.impacto.ayuda
+  cases:
+    - {invocation: cosa help, exit_code: 0, order: [tree, find, context, impact, validate, scope, secrets, run, verify]}
+    - {invocation: cosa sin comando, exit_code: 0, stdout: misma ayuda}
+    - {invocation: cosa comando-desconocido, exit_code: 1, stdout: misma ayuda}
+  ci_checks: [scope, manifests, contract.herramienta.impacto.ayuda, regression, security]
+  commands:
+    local: bun test tests/acceptance/herramienta/impact-help.test.ts tests/acceptance/herramienta/impact.test.ts
+    ci: bunx tsc --noEmit && bun run cosa validate && bun run cosa secrets && bun test && bun run cosa scope COSA-002
+deliver: [parche, comprobaciones ejecutadas, resultados, límites alcanzados]
+budgets: economico@1
+stop_if: [contrato contradictorio, ruta adicional, dependencia no autorizada, límite agotado]

@@ -16,13 +16,13 @@ const HELP = `cosa — herramienta de la semilla COSA v0.1
   cosa tree                       Árbol lógico de dominios y capacidades
   cosa find <términos>            Candidatos a reutilizar antes de crear una capacidad
   cosa context <paquete|capacidad> Qué leer, en qué orden y cuánto pesa frente al presupuesto
+  cosa impact <capacidad>         Consumidores directos y transitivos de una capacidad
   cosa validate                   Control "Estructura": esquemas, referencias, cruces y ciclos
   cosa scope <paquete> [--head R] Control "Alcance": parche dentro de write_allowlist
   cosa secrets                    Control "Seguridad" mínimo: secretos evidentes
   cosa run <paquete> [--model M]  Lanza al implementador (fx) y repara o escala según el presupuesto
   cosa verify <paquete> [--head R] [--model M] [--no-agent]
-                                  Verificación independiente en checkout limpio, con dictamen
-  cosa impact <capacidad>         Consumidores directos y transitivos de una capacidad`;
+                                  Verificación independiente en checkout limpio, con dictamen`;
 
 /** Valor de una opción `--nombre valor`, y los argumentos posicionales restantes. */
 function option(name: string): string | undefined {
