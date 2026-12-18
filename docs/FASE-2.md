@@ -94,7 +94,7 @@ Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* 
 | 1 | ~~Lockfile compatible y versión de Bun fijada~~ **Hecho:** `packageManager`, lockfile y workflow en Bun 1.3.14 | Gobierno | Hallazgo 4 |
 | 2 | ~~`cosa verify` se niega a correr sin parche y lo dice~~ **Hecho en COSA-004** | Paquete (`herramienta.verificar_candidato`) | Hallazgo 3 |
 | 3 | ~~El verificador acepta los controles de `cosa verify` como resultado del commit exacto cuando no hay CI publicado~~ **Hecho en COSA-003** | Paquete (instrucción en `tools/cosa/verify.ts`) más gobierno (`cosa/roles/verificador.md`) | Hallazgo 2 |
-| 4 | Decidir si la prueba de trabajo es obligatoria y decirlo en la plantilla de paquete | Gobierno (plantilla y rol) | Hallazgo 7 |
+| 4 | ~~Decidir si la prueba de trabajo es obligatoria y decirlo en la plantilla de paquete~~ **Hecho:** opcional pero siempre declarada (`work_test` en plantilla, esquema y roles de planificador e implementador) | Gobierno (plantilla y rol) | Hallazgo 7 |
 | 5 | Acciones del workflow en versiones con Node.js vigente | Gobierno | Hallazgo 8 |
 | 6 | Medir contexto por llamada (por ejemplo con `fx ask --stream-events`) y registrarlo en la evidencia | Paquete, antes investigar qué informa fx | Hallazgo 5 |
 | 7 | `cosa plan`: borrador de paquete a partir de un objetivo y una capacidad | Paquete grande, probablemente dos | Cuello de botella de la fase 3 |
@@ -131,7 +131,7 @@ La de cada paquete integrado se copia de `.cosa/runs/<ID>/` a `cosa/evidence/<ID
 Cuando se cumplan las tres:
 
 1. Al menos tres paquetes integrados que haya implementado un agente, con su fila en el registro. **Cumplido:** `COSA-001`, `COSA-002`, `COSA-003` y `COSA-004`.
-2. Los pendientes 1 a 4 cerrados, porque son los que hoy obligan a intervenir a mano. **Falta el 4.**
+2. Los pendientes 1 a 4 cerrados, porque son los que hoy obligan a intervenir a mano. **Cumplido.**
 3. `cosa plan` o un procedimiento escrito equivalente, para que planificar no dependa de quien conoce la herramienta de memoria.
 
 ## Qué no hacer en esta fase

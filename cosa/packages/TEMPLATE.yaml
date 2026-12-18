@@ -14,6 +14,10 @@ read_first:
 write_allowlist:          # rutas exactas, hasta el máximo del perfil
   - <ruta editable>
 out_of_scope: [<lo que no se toca>]
+work_test:                # prueba de trabajo: opcional, pero siempre declarada
+  required: <true | false>
+  path: <ruta en write_allowlist; solo si required es true>
+  reason: <por qué hace falta, o por qué alcanza con el oráculo>
 reuse:
   decision: <reutilizar | componer | extender | crear>
   searched:
