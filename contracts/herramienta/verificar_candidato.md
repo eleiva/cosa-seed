@@ -12,10 +12,11 @@ Verificación independiente de un candidato, con dictamen vinculado a su revisi�
 |---|---|---|
 | `favorable` | Todos los controles aprobados y el agente verificador dictamina favorable | 0 |
 | `desfavorable` | Algún control falla, o el agente dictamina desfavorable | 1 |
-| `pendiente` | Control inestable, agente sin dictamen válido, runtime caído, o `--no-agent` | 2 |
+| `pendiente` | Control inestable, agente sin dictamen válido, runtime caído, `--no-agent`, o candidato sin parche | 2 |
 
 ## Invariantes
 
+- Si el candidato es la revisión de congelamiento (todavía no hay parche), termina con `pendiente` y la línea textual "No hay candidato para verificar: <ID> está congelado y todavía no tiene parche." No crea checkouts, no ejecuta controles, no consulta al agente y no escribe evidencia.
 - Trabaja sobre un checkout limpio del candidato, nunca sobre el árbol de trabajo.
 - Los controles de tipo `control` y el registro de comprobaciones se toman de la **revisión de congelamiento**, no del candidato: un parche que modifique la herramienta no se evalúa con su propia versión.
 - El paquete que rige es el congelado.
@@ -28,7 +29,7 @@ Verificación independiente de un candidato, con dictamen vinculado a su revisi�
 
 ## Efectos
 
-Escribe un registro de evidencia del verificador en `.cosa/runs/<paquete>/`. Crea y elimina checkouts temporales.
+Salvo con un candidato sin parche, escribe un registro de evidencia del verificador en `.cosa/runs/<paquete>/`. Crea y elimina checkouts temporales.
 
 ## Compatibilidad
 

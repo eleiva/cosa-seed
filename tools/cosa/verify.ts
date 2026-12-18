@@ -61,6 +61,9 @@ export function verify(root: string, id: string | undefined, opts: VerifyOptions
   const revisions = vcs.revisionsAfter(base, candidate);
   if (!revisions?.length) return stop("pendiente", "El candidato no desciende de un paquete congelado.");
   const freeze = revisions[0]!;
+  if (candidate === freeze) {
+    return stop("pendiente", `No hay candidato para verificar: ${id} está congelado y todavía no tiene parche.`);
+  }
   const frozenText = vcs.readAt(freeze, pkgPath);
   if (!frozenText) return stop("pendiente", `La revisión de congelamiento no contiene ${pkgPath}`);
   const pkg = parse(frozenText) as Package; // manda el paquete congelado
