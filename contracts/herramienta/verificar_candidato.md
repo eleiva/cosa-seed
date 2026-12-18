@@ -22,6 +22,8 @@ Verificación independiente de un candidato, con dictamen vinculado a su revisi�
 - El agente verificador corre en una sesión nueva. Si un control falló, no se lo consulta.
 - El dictamen del agente es la última línea `DICTAMEN: favorable|desfavorable|pendiente` de su respuesta. Sin esa línea, es `pendiente`.
 - Si el agente modifica el checkout, su dictamen no se toma.
+- La instrucción al agente verificador incluye el commit candidato y, por cada control de `acceptance.ci_checks`, una línea con el formato exacto `- <id>: <resultado>`, donde `<resultado>` es `aprobado`, `fallido` o `infraestructura`, en el orden del paquete.
+- La instrucción incluye, textual, la oración: "Si no hay CI publicado para el commit, los controles que ejecuta `cosa verify` valen como su resultado." `cosa/roles/verificador.md` incluye la misma oración, de modo que la falta de CI remoto no es por sí sola motivo de dictamen `pendiente`.
 - Elimina los checkouts temporales al terminar.
 
 ## Efectos

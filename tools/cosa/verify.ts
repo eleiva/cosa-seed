@@ -23,13 +23,16 @@ export interface VerifyOptions {
 export type Verdict = "favorable" | "desfavorable" | "pendiente";
 export interface VerifyResult extends Result { verdict: Verdict }
 
-function verifierPrompt(pkg: Package, freeze: string, candidate: string): string {
+function verifierPrompt(pkg: Package, freeze: string, candidate: string, controls: ReturnType<typeof runControls>): string {
   return [
     `Sos el VERIFICADOR independiente del paquete ${pkg.id} (revisión ${pkg.revision}). Esta es una sesión nueva sobre un checkout limpio del candidato ${candidate}.`,
     `1. Leé cosa/roles/verificador.md y seguilo.`,
     `2. Leé cosa/packages/${pkg.id}.yaml, el contrato de la capacidad y el parche: git diff ${freeze} ${candidate}`,
     `3. Los controles automáticos ya se ejecutaron aparte. Tu trabajo es lo que ellos no ven: que las pruebas ejerzan el punto de entrada real, que se preserven las invariantes del contrato y lo listado en preserve, y que el parche no tenga supuestos sin cubrir.`,
     `4. Podés ejecutar comandos de lectura y pruebas. NO modifiques ningún archivo.`,
+    `Resultados de los controles:`,
+    ...controls.map((control) => `- ${control.id}: ${control.result}`),
+    `Si no hay CI publicado para el commit, los controles que ejecuta ` + '`cosa verify`' + ` valen como su resultado.`,
     `Terminá tu respuesta con una única línea final, exactamente en este formato:`,
     `DICTAMEN: favorable | desfavorable | pendiente`,
     `Usá "desfavorable" si encontrás un defecto, y "pendiente" si hay una condición material que el oráculo no cubre.`,
@@ -92,7 +95,7 @@ export function verify(root: string, id: string | undefined, opts: VerifyOptions
     } else if (opts.noAgent) {
       note = "Controles automáticos aprobados. Falta la aprobación independiente de una persona.";
     } else {
-      agent = runner.run({ cwd: candidateDir, prompt: verifierPrompt(pkg, freeze, candidate), model: opts.model, timeoutMs: 30 * 60_000 });
+      agent = runner.run({ cwd: candidateDir, prompt: verifierPrompt(pkg, freeze, candidate, controls), model: opts.model, timeoutMs: 30 * 60_000 });
       if (!agent.ok) note = `El runtime "${runner.name}" falló: ${agent.error ?? "error desconocido"}`;
       else if (!vcs.isClean(candidateDir)) note = "El verificador modificó el checkout; su dictamen no se toma.";
       else agentVerdict = parseVerdict(agent.output);
