@@ -132,7 +132,7 @@ Cuando se cumplan las tres:
 
 1. Al menos tres paquetes integrados que haya implementado un agente, con su fila en el registro. **Cumplido:** `COSA-001`, `COSA-002`, `COSA-003` y `COSA-004`.
 2. Los pendientes 1 a 4 cerrados, porque son los que hoy obligan a intervenir a mano. **Cumplido.**
-3. `cosa plan` o un procedimiento escrito equivalente, para que planificar no dependa de quien conoce la herramienta de memoria.
+3. `cosa plan` o un procedimiento escrito equivalente, para que planificar no dependa de quien conoce la herramienta de memoria. **Cumplido con [PLANIFICAR.md](PLANIFICAR.md)**; `cosa plan` queda para la fase 3.
 
 ## Qué no hacer en esta fase
 
