@@ -1,6 +1,7 @@
 name: cosa
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled] # reevaluar al poner o sacar la etiqueta gobierno
   push:
     branches: [main]
 
@@ -36,6 +37,21 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/base" "origin/$BASE_REF"
           ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/base/node_modules"
           COSA_ROOT="$GITHUB_WORKSPACE" bun "$RUNNER_TEMP/base/tools/cosa/cli.ts" verify "${HEAD_REF#cosa/}" --head "$HEAD_SHA" --no-agent || [ $? -eq 2 ]
+      - name: Alcance del agente principal
+        # Ramas que no son de paquete (cierres, documentación, gobierno). Herramienta y política
+        # de la rama base (COSA-006). La etiqueta "gobierno" es la aprobación de la persona:
+        # el agente nunca la pone ni la saca (cosa/roles/principal.md).
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'cosa/')
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
+          APROBADO: ${{ contains(github.event.pull_request.labels.*.name, 'gobierno') }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "origin/$BASE_REF"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/base/node_modules"
+          BASE=$(git merge-base "origin/$BASE_REF" "$HEAD_SHA")
+          FLAG=""; [ "$APROBADO" = "true" ] && FLAG="--gobierno-aprobado"
+          COSA_ROOT="$GITHUB_WORKSPACE" bun "$RUNNER_TEMP/base/tools/cosa/cli.ts" scope --principal --base "$BASE" --head "$HEAD_SHA" $FLAG
       - name: Publicar evidencia
         if: always()
         uses: actions/upload-artifact@v4
