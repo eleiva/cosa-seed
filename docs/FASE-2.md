@@ -75,6 +75,7 @@ Un paquete está terminado cuando su pull request está integrado con merge comm
 2. **El rol del verificador ya no dice qué hacer cuando sí hay CI publicado.** El paso 3 pasó de "comparalos con los de CI" a la regla para cuando no hay CI. El contrato no lo pedía: es un hueco del paquete, no del parche.
 3. **Un `cosa verify` sin login de fx deja un registro `pendiente`** (`MissingCredentials`, sin tokens) que se suma a la evidencia. El dictamen que vale es el del primer registro; habría que bloquear antes de escribir evidencia, como hace `cosa run`.
 4. **La lista de controles en la instrucción quedó sin número de paso,** entre el paso 4 y la línea de dictamen. Cosmético.
+5. **El hook `cosa-guard` no revisa las escrituras por shell.** El cierre de este paquete se escribió con scripts de shell en lugar de la herramienta de edición, sin intención de esquivar nada, y el hook no lo vio. Incluyó una ruta de gobierno (`cosa/evidence/`), cubierta solo por la aprobación previa del plan de cierre. Es el mismo hueco que con fx como agente principal: la regla de `CLAUDE.md` depende de que el agente la siga, y la defensa real siguen siendo `cosa scope`, `cosa verify` y CI.
 
 ## Pendientes, en orden
 
@@ -94,6 +95,7 @@ Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* 
 | 11 | Que el agente principal congele: decir en `cosa/roles/principal.md` que el congelamiento es un commit y cuál es el comando | Gobierno (rol) | Hallazgo 4 de COSA-002 |
 | 12 | `cosa run` no relanza sobre un candidato que ya está en `verificar` y `cosa verify` no escribe evidencia si el runtime no tiene credenciales | Paquete (`herramienta.ejecutar_paquete`, `herramienta.verificar_candidato`) | Hallazgos 1 y 3 de COSA-003 |
 | 13 | El rol del verificador dice qué hacer cuando sí hay CI publicado | Gobierno (rol) | Hallazgo 2 de COSA-003 |
+| 14 | `cosa-guard` revisa también los comandos de shell que escriben en el repositorio (o los bloquea y pide la herramienta de edición), y un control de CI compara las rutas tocadas en ramas de cierre con la política del rol principal | Gobierno (`.claude/hooks/`, `cosa/policy.yaml`, CI) | Hallazgo 5 de COSA-003 |
 | 8 | Adopción parcial ejercitada: perímetro declarado y excepciones heredadas sobre un repositorio de prueba | Paquete más documentación | Requisito de la fase 3 |
 
 ## Si el agente principal es fx
