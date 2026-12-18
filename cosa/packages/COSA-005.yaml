@@ -1,0 +1,72 @@
+# Descubrimiento: cosa/index.yaml y manifests/herramienta.yaml ubican la capacidad;
+# `cosa find alcance rama politica` devuelve solo herramienta.comprobar_alcance y
+# `cosa impact` no le encuentra consumidores. El workflow de CI ya controla el alcance
+# de las ramas cosa/<ID> (cosa verify --no-agent con la herramienta de main); las ramas
+# del agente principal no tienen control. Origen: pendiente 14 y hallazgo 1 fuera de
+# paquetes de docs/FASE-2.md. Leídos: contrato y oráculo de comprobar_alcance,
+# tools/cosa/scope.ts, el despacho de scope en tools/cosa/cli.ts, cosa/policy.yaml
+# (sección principal) y .claude/hooks/cosa-guard.ts (orden write → ask → resto).
+id: COSA-005
+revision: 1
+base_commit: 3357c505b89836534ca3cabc0356f52bc7b0828b
+goal: Que cosa scope --principal --base <ref> clasifique cada ruta cambiada con la sección principal de cosa/policy.yaml y falle ante rutas de gobierno sin aprobación o rutas del implementador
+domain: herramienta
+capability: herramienta.comprobar_alcance
+read_first:
+  - manifests/herramienta.yaml
+  - contracts/herramienta/comprobar_alcance.md
+  - tests/acceptance/herramienta/scope-principal.test.ts
+write_allowlist:
+  - tools/cosa/scope.ts
+  - tools/cosa/cli.ts
+work_test:
+  required: false
+  reason: El oráculo cubre cada clase de ruta, la aprobación de gobierno, los errores de base y la CLI con sus códigos de salida.
+out_of_scope:
+  - el modo de paquete de cosa scope y sus mensajes
+  - el texto de ayuda de la CLI (HELP), que fija el oráculo de COSA-002
+  - tools/cosa/model.ts, tools/cosa/vcs.ts y la interfaz Policy
+  - el workflow de CI, el hook cosa-guard y cosa/policy.yaml
+  - calcular merge-base; quien llama pasa una base que sea ancestro
+reuse:
+  decision: extender
+  searched:
+    terms: [alcance, rama, politica]
+    domains: [pedidos, pedidos.cotizacion, pedidos.confirmacion, promociones, herramienta]
+  candidates:
+    - capability: herramienta.comprobar_alcance
+      verdict: usar
+      reason: Ya resuelve revisiones, lista rutas cambiadas con Vcs, lee la política y usa matchesAny; el modo principal es la misma comprobación con otra regla
+  note: "Agregar en scope.ts una función exportada scopePrincipal(root, base, head = \"HEAD\", { governanceApproved, vcs }) que use vcs.resolve, vcs.revisionsAfter (para comprobar que base es ancestro) y vcs.changedPaths, y lea policy.principal con readYaml; en cli.ts, que el case scope despache a ella cuando aparece --principal."
+contract:
+  input: Revisión base (ancestro de head), revisión head (por defecto HEAD), aprobación de gobierno opcional
+  output: "{ ok, lines } con una línea por ruta con formato exacto ('  ok   <ruta>', '  gob  <ruta>' o 'FALLA  <ruta>  (<motivo>)') y una línea final de conformidad"
+  errors: "Base inexistente o que no es ancestro: ok falso con su línea FALLA"
+  effects: Ninguno. Solo lectura
+setup:
+  - bun install --frozen-lockfile
+preserve:
+  - cosa scope <paquete> se comporta igual, con los mismos mensajes y códigos
+  - El texto de cosa help no cambia
+  - Usa el control de versiones solo a través de la interfaz Vcs
+allowed_operations:
+  - leer los archivos de read_first y de write_allowlist
+  - editar tools/cosa/scope.ts y tools/cosa/cli.ts
+  - ejecutar los comandos de acceptance.commands
+acceptance:
+  oracle:
+    check: contract.herramienta.alcance.principal
+  cases:
+    - {cambios: [docs/a.md, apps/web/public/i.html], ok: true, líneas: ["  ok   apps/web/public/i.html", "  ok   docs/a.md"]}
+    - {cambios: [cosa/roles/r.md], aprobado: false, ok: false, línea: "FALLA  cosa/roles/r.md  (gobierno: requiere aprobación de la persona)"}
+    - {cambios: [cosa/roles/r.md], aprobado: true, ok: true, línea: "  gob  cosa/roles/r.md"}
+    - {cambios: [tools/cosa/x.ts], aprobado: true, ok: false, línea: "FALLA  tools/cosa/x.ts  (del implementador: va en un paquete)"}
+    - {situación: sin cambios, ok: true, última_línea: "Sin cambios respecto de la base."}
+    - {situación: CLI, códigos: [0 conforme, 1 gobierno sin aprobación, 0 con --gobierno-aprobado]}
+  ci_checks: [scope, manifests, contract.herramienta.alcance.principal, regression, security]
+  commands:
+    local: bun test tests/acceptance/herramienta/scope-principal.test.ts tests/acceptance/herramienta/scope.test.ts tests/acceptance/herramienta/impact-help.test.ts
+    ci: bunx tsc --noEmit && bun run cosa validate && bun run cosa secrets && bun test && bun run cosa scope COSA-005
+deliver: [parche, comprobaciones ejecutadas, resultados, límites alcanzados]
+budgets: economico@1
+stop_if: [contrato contradictorio, ruta adicional, dependencia no autorizada, límite agotado]
