@@ -20,7 +20,13 @@ export function scopePrincipal(
     return { ok: false, lines: [`FALLA  ${baseRef} no es ancestro de ${head}`] };
   }
 
-  const policy = readYaml<Policy & { principal: { write: string[]; ask: string[] } }>(root, PATHS.policy);
+  const policyText = vcs.readAt(base, PATHS.policy);
+  const policy = policyText === undefined
+    ? undefined
+    : parse(policyText) as Policy & { principal?: { write?: string[]; ask?: string[] } };
+  if (!policy?.principal?.write || !policy.principal.ask) {
+    return { ok: false, lines: [`FALLA  La revisión ${baseRef} no tiene la sección principal de cosa/policy.yaml`] };
+  }
   const changed = vcs.changedPaths(base, candidate);
   for (const path of changed) {
     if (matchesAny(policy.principal.write, path)) lines.push(`  ok   ${path}`);
