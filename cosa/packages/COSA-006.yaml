@@ -1,0 +1,65 @@
+# Descubrimiento: hallazgo 1 de COSA-005 y pendiente 16 de docs/FASE-2.md.
+# `cosa context herramienta.comprobar_alcance` y `cosa impact` (sin consumidores).
+# En tools/cosa/scope.ts, scopePrincipal lee la política con
+# readYaml(root, PATHS.policy), es decir del árbol de trabajo; tools/cosa/vcs.ts ya
+# ofrece readAt(revision, path). Leídos: contrato y oráculos de comprobar_alcance,
+# scope.ts y vcs.ts.
+id: COSA-006
+revision: 1
+base_commit: 31ecebca6701f0cfa65e1951c731ef491be4fdf6
+goal: Que cosa scope --principal lea la sección principal de cosa/policy.yaml en la revisión base y no del árbol de trabajo, para que una rama no pueda ampliar las reglas que la controlan
+domain: herramienta
+capability: herramienta.comprobar_alcance
+read_first:
+  - manifests/herramienta.yaml
+  - contracts/herramienta/comprobar_alcance.md
+  - tests/acceptance/herramienta/scope-principal-base.test.ts
+write_allowlist:
+  - tools/cosa/scope.ts
+work_test:
+  required: false
+  reason: El oráculo cubre la política ampliada en un commit, la ampliada en el árbol de trabajo y la base sin sección principal.
+out_of_scope:
+  - tools/cosa/cli.ts y el texto de ayuda
+  - el modo de paquete de cosa scope
+  - tools/cosa/model.ts, tools/cosa/vcs.ts y la interfaz Policy
+  - la clasificación, los mensajes y los errores de base que ya fija el contrato
+reuse:
+  decision: extender
+  searched:
+    terms: [alcance, politica, base]
+    domains: [herramienta]
+  candidates:
+    - capability: herramienta.comprobar_alcance
+      verdict: usar
+      reason: scopePrincipal ya resuelve base y head con Vcs; solo cambia de dónde lee la política
+  note: "En scopePrincipal, reemplazar readYaml(root, PATHS.policy) por parse(vcs.readAt(base, PATHS.policy)) (parse de yaml ya está importado), después de resolver base, y fallar con el mensaje del contrato si falta el archivo o principal.write o principal.ask."
+contract:
+  input: Igual que el modo principal
+  output: Igual que el modo principal; la clasificación usa la política de la revisión base
+  errors: "Base sin la sección principal: ok falso y la única línea 'FALLA  La revisión <base> no tiene la sección principal de cosa/policy.yaml'"
+  effects: Ninguno. Solo lectura
+setup:
+  - bun install --frozen-lockfile
+preserve:
+  - Todo lo que fija contract.herramienta.alcance.principal (mensajes, orden, errores de base, CLI)
+  - cosa scope <paquete> y cosa help sin cambios
+  - Usa el control de versiones solo a través de la interfaz Vcs
+allowed_operations:
+  - leer los archivos de read_first y de write_allowlist
+  - editar tools/cosa/scope.ts
+  - ejecutar los comandos de acceptance.commands
+acceptance:
+  oracle:
+    check: contract.herramienta.alcance.principal.base
+  cases:
+    - {situación: la rama amplía principal.write en su commit, resultado: falla con la política de la base}
+    - {situación: política ampliada solo en el árbol de trabajo, resultado: falla con la política de la base}
+    - {situación: base sin sección principal, línea_única: "FALLA  La revisión <base> no tiene la sección principal de cosa/policy.yaml"}
+  ci_checks: [scope, manifests, contract.herramienta.alcance.principal.base, contract.herramienta.alcance.principal, regression, security]
+  commands:
+    local: bun test tests/acceptance/herramienta/scope-principal-base.test.ts tests/acceptance/herramienta/scope-principal.test.ts tests/acceptance/herramienta/scope.test.ts
+    ci: bunx tsc --noEmit && bun run cosa validate && bun run cosa secrets && bun test && bun run cosa scope COSA-006
+deliver: [parche, comprobaciones ejecutadas, resultados, límites alcanzados]
+budgets: economico@1
+stop_if: [contrato contradictorio, ruta adicional, dependencia no autorizada, límite agotado]
