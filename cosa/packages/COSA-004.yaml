@@ -1,0 +1,67 @@
+# Descubrimiento: cosa/index.yaml y manifests/herramienta.yaml ubican la capacidad;
+# `cosa find verify candidato` la devuelve como único candidato con coincidencia 3, y
+# `cosa context herramienta.verificar_candidato` la estima en unos 4.900 tokens.
+# El origen es el hallazgo 3 de COSA-001: sobre el congelamiento, cosa verify ejecutó
+# los controles y emitió un dictamen desfavorable en lugar de avisar que no había parche.
+# En tools/cosa/verify.ts, `revisionsAfter(base, candidato)` devuelve el congelamiento
+# como primera revisión: si el candidato es esa misma revisión, no hay parche.
+id: COSA-004
+revision: 1
+base_commit: beab3d88440bd10f6a0ffa0d46629dd395dd3857
+goal: Que cosa verify, cuando el candidato es el commit de congelamiento, diga que todavía no hay parche y termine en pendiente sin ejecutar controles, sin consultar al agente y sin escribir evidencia
+domain: herramienta
+capability: herramienta.verificar_candidato
+read_first:
+  - manifests/herramienta.yaml
+  - contracts/herramienta/verificar_candidato.md
+  - tests/acceptance/herramienta/verify-sin-parche.test.ts
+write_allowlist:
+  - tools/cosa/verify.ts
+out_of_scope:
+  - cómo se ejecutan los controles y cómo se calcula el dictamen con parche
+  - la instrucción al agente verificador y cosa/roles/verificador.md
+  - los códigos de salida de la CLI y tools/cosa/cli.ts
+  - otros comandos, roles o contratos
+reuse:
+  decision: extender
+  searched:
+    terms: [verify, candidato]
+    domains: [pedidos, pedidos.cotizacion, pedidos.confirmacion, promociones, herramienta]
+  candidates:
+    - capability: herramienta.verificar_candidato
+      verdict: usar
+      reason: Ya resuelve base, candidato y congelamiento antes de crear checkouts; solo falta cortar cuando candidato y congelamiento coinciden
+    - capability: herramienta.comprobar_alcance
+      verdict: descartar
+      reason: cosa scope ya dice "Paquete congelado, sin parche", pero es otra capacidad y verify no la invoca; reutilizarla cambiaría el flujo de verify
+  note: Agregar en verify() una salida temprana después de resolver el congelamiento, con el mismo stop("pendiente", …) que usan las demás salidas tempranas.
+contract:
+  input: cosa verify <ID> con HEAD o --head igual al commit de congelamiento
+  output: "verdict pendiente, ok false y la línea textual 'No hay candidato para verificar: <ID> está congelado y todavía no tiene parche.'"
+  errors: Ninguno nuevo; la CLI ya sale con 2 en pendiente
+  effects: Ninguno. No crea checkouts, no ejecuta controles, no consulta al agente, no escribe evidencia
+setup:
+  - bun install --frozen-lockfile
+preserve:
+  - Con un parche, el flujo completo sigue igual (controles, agente, evidencia, dictamen)
+  - Las salidas tempranas existentes y sus mensajes
+  - Si un control falla, el agente no se consulta y el dictamen es desfavorable
+  - La instrucción al agente verificador
+allowed_operations:
+  - leer los archivos de read_first y de write_allowlist
+  - editar tools/cosa/verify.ts
+  - ejecutar los comandos de acceptance.commands
+acceptance:
+  oracle:
+    check: contract.herramienta.verificar.sin_parche
+  cases:
+    - {situación: HEAD es el congelamiento, verdict: pendiente, mensaje: textual, agente: no se consulta, evidencia: ninguna}
+    - {situación: --head al congelamiento con un parche posterior, verdict: pendiente, agente: no se consulta, evidencia: ninguna}
+    - {situación: con parche, verdict: favorable, agente: una consulta, evidencia: un registro}
+  ci_checks: [scope, manifests, contract.herramienta.verificar.sin_parche, regression, security]
+  commands:
+    local: bun test tests/acceptance/herramienta/verify-sin-parche.test.ts tests/acceptance/herramienta/verify.test.ts tests/acceptance/herramienta/verify-sin-ci.test.ts
+    ci: bunx tsc --noEmit && bun run cosa validate && bun run cosa secrets && bun test && bun run cosa scope COSA-004
+deliver: [parche, comprobaciones ejecutadas, resultados, límites alcanzados]
+budgets: economico@1
+stop_if: [contrato contradictorio, ruta adicional, dependencia no autorizada, límite agotado]
