@@ -4,6 +4,39 @@ import { PATHS, isFile, matchesAny, readYaml, type Package, type Policy, type Re
 import { gitVcs, type Vcs } from "./vcs";
 
 // ---- scope ---------------------------------------------------------------
+export function scopePrincipal(
+  root: string,
+  baseRef: string,
+  head = "HEAD",
+  options: { governanceApproved?: boolean; vcs?: Vcs } = {},
+): Result {
+  const vcs = options.vcs ?? gitVcs(root);
+  const lines: string[] = [];
+  const base = vcs.resolve(baseRef);
+  if (!base) return { ok: false, lines: [`FALLA  La revisión ${baseRef} no existe`] };
+  const candidate = vcs.resolve(head);
+  if (!candidate) return { ok: false, lines: [`FALLA  La revisión ${head} no existe`] };
+  if (!vcs.revisionsAfter(base, candidate)) {
+    return { ok: false, lines: [`FALLA  ${baseRef} no es ancestro de ${head}`] };
+  }
+
+  const policy = readYaml<Policy & { principal: { write: string[]; ask: string[] } }>(root, PATHS.policy);
+  const changed = vcs.changedPaths(base, candidate);
+  for (const path of changed) {
+    if (matchesAny(policy.principal.write, path)) lines.push(`  ok   ${path}`);
+    else if (matchesAny(policy.principal.ask, path)) {
+      lines.push(options.governanceApproved
+        ? `  gob  ${path}`
+        : `FALLA  ${path}  (gobierno: requiere aprobación de la persona)`);
+    } else lines.push(`FALLA  ${path}  (del implementador: va en un paquete)`);
+  }
+  const ok = !lines.some((line) => line.startsWith("FALLA"));
+  lines.push(changed.length
+    ? (ok ? "Alcance del agente principal conforme." : "Alcance del agente principal no conforme.")
+    : "Sin cambios respecto de la base.");
+  return { ok, lines };
+}
+
 export function scope(root: string, id: string | undefined, head = "HEAD", vcs: Vcs = gitVcs(root)): Result {
   if (!id) return { ok: false, lines: ["Uso: cosa scope <ID-de-paquete> [--head <ref>]"] };
   const pkgPath = `${PATHS.packages}/${id}.yaml`;
