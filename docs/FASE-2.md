@@ -78,6 +78,7 @@ Un paquete está terminado cuando su pull request está integrado con merge comm
 | COSA-003 | El verificador recibe los resultados de los controles y una regla para cuando no hay CI (pendiente 3) | gpt-6-luna vía fx; verificó gpt-6-sol | 1 efectivo de 3 (2 relanzamientos sin cambios) | 1,14 de 30 (+ 1,26 de relanzamientos) | 164.118 (+ 78.759 + 42.100 de relanzamientos) | **Integrado** (pull request #7, merge commit). Dictamen favorable del verificador. Planificó Claude Code |
 | COSA-004 | `cosa verify` se niega a verificar sin parche (pendiente 2) | gpt-6-luna vía fx; verificó gpt-6-sol | 1 de 3 | 0,8 de 30 | 66.636 | **Integrado** (pull request #9, merge commit). Dictamen favorable del verificador. Planificó Claude Code; las corridas las lanzó Edu por CLI |
 | COSA-005 | `cosa scope --principal` controla las ramas del agente principal (pendiente 14, parte de herramienta) | gpt-6-luna vía fx; verificó gpt-6-sol | 1 de 3 | 1,32 de 30 | 121.168 | **Integrado** (pull request #14, merge commit), ya en la fase 3. Dictamen favorable. Planificó Claude Code desde la carpeta principal; corridas por CLI. Primer paquete con `work_test` declarada |
+| COSA-006 | `cosa scope --principal` lee la política de la revisión base (pendiente 16) | gpt-6-luna vía fx; verificó gpt-6-sol | 1 de 3 | 0,84 de 30 | 56.525 | **Integrado** (pull request #16, merge commit). Dictamen favorable. Una sola ruta editable. Planificó Claude Code a pedido de Edu, que pidió simplificar la planificación a mano con comandos (pendiente 19) |
 
 ## Hallazgos de COSA-001
 
@@ -124,6 +125,12 @@ Un paquete está terminado cuando su pull request está integrado con merge comm
 3. **El modo nuevo no aparece en `cosa help`,** porque el oráculo de `COSA-002` fija la ayuda completa. Cada comando u opción nueva choca con ese oráculo.
 4. **Segundo paquete seguido en una sola pasada,** ahora con dos rutas editables y un oráculo de cinco pruebas sobre git real. Planificado siguiendo `docs/PLANIFICAR.md` desde la carpeta principal.
 
+## Hallazgos de COSA-006
+
+1. **Planificar a mano es sobre todo copiar y ajustar.** Al preparar el paso a paso para que Edu planificara, cuatro archivos (paquete, oráculo, entrada de checks y contrato) resultaron mayormente mecánicos: `base_commit`, `read_first`, `write_allowlist`, la entrada de `checks.yaml`, el esqueleto del oráculo y los comandos de aceptación. Solo el contrato, los casos del oráculo y el texto del paquete piden criterio. Propuesta: `cosa new` arma el borrador y `cosa freeze` valida, comprueba que el oráculo falle, crea la rama y congela (pendiente 19).
+2. **Si la política de la base tiene YAML inválido, `scopePrincipal` lanza una excepción** en lugar de devolver una línea `FALLA`. El contrato no lo cubría y es improbable con una base que pasó CI. Queda como observación.
+3. **El verificador probó más allá del oráculo:** siete comprobaciones propias (archivo o secciones ausentes, listas vacías, política ampliada, bases inválidas). Tercer paquete seguido en una sola pasada, el más chico hasta ahora: 56.525 tokens de entrada acumulados del implementador.
+
 ## Pendientes, en orden
 
 Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* no son paquetes: tocan archivos que solo cambian con su aprobación.
@@ -144,9 +151,10 @@ Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* 
 | 13 | El rol del verificador dice qué hacer cuando sí hay CI publicado | Gobierno (rol) | Hallazgo 2 de COSA-003 |
 | 14 | `cosa-guard` resuelve cada ruta contra la raíz git del propio archivo (así funciona en worktrees) y revisa también los comandos de shell que escriben en el repositorio (o los bloquea y pide la herramienta de edición). Un control de CI clasifica cada pull request por su rama y rechaza rutas fuera de lo permitido: `cosa/<ID>` solo congelamiento y `write_allowlist`; cierres y documentación solo rutas libres del principal; gobierno solo con aprobación explícita | Gobierno (`.claude/hooks/`, `cosa/policy.yaml`, CI) | Hallazgo 5 de COSA-003 y hallazgo 1 fuera de paquetes. **La herramienta está hecha en COSA-005** (`cosa scope --principal`); falta conectarla a CI y arreglar el hook |
 | 15 | El runner de fx lee el motivo de falla también de `output` cuando `error` viene vacío, para que `cosa run` y `cosa verify` no digan "error desconocido" | Paquete (`tools/cosa/runner.ts`) | Hallazgo 2 de COSA-004 |
-| 16 | `scopePrincipal` lee la política de la revisión base, no del árbol de trabajo | Paquete (revisión 2 de `herramienta.comprobar_alcance`) | Hallazgo 1 de COSA-005 |
+| 16 | ~~`scopePrincipal` lee la política de la revisión base, no del árbol de trabajo~~ **Hecho en COSA-006** | Paquete (revisión 2 de `herramienta.comprobar_alcance`) | Hallazgo 1 de COSA-005 |
 | 17 | `--live` en `cosa run` y `cosa verify`: mostrar el progreso del agente mientras trabaja, junto con el pendiente 6 | Paquete (`tools/cosa/runner.ts` y la CLI) | Hallazgo 2 de COSA-005 |
 | 18 | Decidir cómo el oráculo de la ayuda (`COSA-002`) acepta comandos y opciones nuevas sin reescribirse cada vez | Paquete o revisión del oráculo | Hallazgo 3 de COSA-005 |
+| 19 | `cosa new <ID> --capability <id> --edit <ruta>` arma el borrador de paquete, oráculo y entrada de checks; `cosa freeze <ID>` valida, comprueba que el oráculo falle, crea la rama `cosa/<ID>` y congela. Primera mitad del pendiente 7 | Paquete, probablemente dos | Hallazgo 1 de COSA-006 |
 | 8 | Adopción parcial ejercitada: perímetro declarado y excepciones heredadas sobre un repositorio de prueba | Paquete más documentación | Requisito de la fase 3 |
 
 ## Si el agente principal es fx
@@ -166,7 +174,7 @@ y docs/FASE-2.md. Prepará el paquete del pendiente N y mostrámelo antes de con
 
 ## Evidencia
 
-La de cada paquete integrado se copia de `.cosa/runs/<ID>/` a `cosa/evidence/<ID>/`. `COSA-001` a `COSA-005` ya están ahí. El primer registro del verificador de `COSA-001` es la corrida sin parche del hallazgo 3. En `COSA-003` los registros 02 y 03 del implementador son relanzamientos sin cambios, y el 02 del verificador es la corrida sin credenciales.
+La de cada paquete integrado se copia de `.cosa/runs/<ID>/` a `cosa/evidence/<ID>/`. `COSA-001` a `COSA-006` ya están ahí. El primer registro del verificador de `COSA-001` es la corrida sin parche del hallazgo 3. En `COSA-003` los registros 02 y 03 del implementador son relanzamientos sin cambios, y el 02 del verificador es la corrida sin credenciales.
 
 ## Cuándo pasar a la fase 3
 
