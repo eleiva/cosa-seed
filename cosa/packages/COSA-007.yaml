@@ -5,9 +5,16 @@
 # tools/cosa/cli.ts (HELP y despacho), tools/cosa/model.ts (PATHS, loadManifests,
 # readYaml), el fixture de herramienta y el oráculo de la ayuda de COSA-002, que este
 # congelamiento revisa para sumar la línea de `cosa new`.
+#
+# Revisión 2, aprobada por Edu: el verificador dio dictamen desfavorable a la revisión 1
+# (candidato b0400c8): `--edit` sin valor llega como "" y newPackage crea el borrador con
+# una ruta editable vacía. El contrato suma ese error y aclara la carpeta del oráculo para
+# dominios con punto (cada punto pasa a "/"); el oráculo suma ambos casos. La base es el
+# candidato de la revisión 1: el implementador corrige sobre ese código, y la cadena
+# base → congelamiento 1 → candidato 1 → congelamiento 2 → candidato 2 queda en la rama.
 id: COSA-007
-revision: 1
-base_commit: b3f8afa25ddfcf020e9cb179b76257d9add2a42f
+revision: 2
+base_commit: b0400c810097059600e9c8a53c63d20612b56242
 goal: Que cosa new <ID> --capability <capacidad> --edit <ruta> arme el borrador de paquete, el esqueleto del oráculo y la entrada de checks con los valores mecánicos exactos del contrato
 domain: herramienta
 capability: herramienta.crear_paquete
@@ -19,7 +26,6 @@ read_first:
 write_allowlist:
   - tools/cosa/new.ts
   - tools/cosa/cli.ts
-  - manifests/herramienta.yaml
 work_test:
   required: false
   reason: El oráculo cubre el borrador completo, cada error sin efectos, la protección contra pisar archivos y la CLI con su ayuda.
@@ -54,14 +60,16 @@ preserve:
   - Usa el control de versiones solo a través de la interfaz Vcs
 allowed_operations:
   - leer los archivos de read_first y de write_allowlist, y tools/cosa/model.ts y tools/cosa/vcs.ts
-  - crear tools/cosa/new.ts y editar tools/cosa/cli.ts y manifests/herramienta.yaml
+  - editar tools/cosa/new.ts y tools/cosa/cli.ts (la capacidad ya está registrada en el manifiesto desde la revisión 1)
   - ejecutar los comandos de acceptance.commands
 acceptance:
   oracle:
     check: contract.herramienta.nuevo
   cases:
     - {situación: entrada válida, resultado: "tres archivos con los valores mecánicos exactos y cuatro líneas"}
-    - {situación: id inválido, capacidad inexistente, sin rutas o demasiadas, resultado: "FALLA exacta y nada escrito"}
+    - {situación: id inválido, capacidad inexistente, sin rutas, ruta vacía o demasiadas, resultado: "FALLA exacta y nada escrito"}
+    - {situación: --edit sin valor en la CLI, resultado: "FALLA  Ruta editable vacía en --edit, código 1 y nada escrito"}
+    - {situación: dominio con punto (ventas.caja), resultado: "oráculo en tests/acceptance/ventas/caja/"}
     - {situación: paquete, oráculo o check existentes, resultado: "FALLA exacta y nada pisado"}
     - {situación: CLI, resultado: "0 al crear, 1 al fallar, uso sin --capability"}
     - {situación: cosa help, resultado: "incluye las dos líneas de cosa new después de impact"}

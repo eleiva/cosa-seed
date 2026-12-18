@@ -25,7 +25,13 @@ function repo(): string {
   git(root, "config", "commit.gpgsign", "false");
   put(root, "cosa/index.yaml", stringify({ cosa: "0.1", system: "prueba", domains: [
     { id: "ventas", responsibility: "Vender", manifest: "manifests/ventas.yaml" },
+    { id: "ventas.caja", responsibility: "Abrir y cerrar la caja", manifest: "manifests/ventas-caja.yaml" },
   ] }));
+  put(root, "manifests/ventas-caja.yaml", stringify({
+    id: "ventas.caja", parent: "ventas", owner: "equipo", purpose: "Caja", excludes: [], roots: ["src/ventas/caja"],
+    capabilities: [{ id: "ventas.caja.abrir", summary: "Abre la caja", visibility: "public", entrypoint: "src/ventas/caja/abrir.ts",
+      contract: "contracts/ventas/caja/abrir.md", checks: [], dependencies: [] }],
+  }));
   put(root, "manifests/ventas.yaml", stringify({
     id: "ventas", parent: null, owner: "equipo", purpose: "Vender", excludes: [], roots: ["src/ventas"],
     capabilities: [{ id: "ventas.cobrar", summary: "Cobra", visibility: "public", entrypoint: "src/ventas/cobrar.ts",
@@ -95,6 +101,8 @@ describe("contract.herramienta.nuevo", () => {
       ["v-7", { capability: "ventas.cobrar", edits: ["a"] }, "FALLA  Identificador inválido: v-7"],
       ["V-7", { capability: "ventas.nada", edits: ["a"] }, "FALLA  La capacidad ventas.nada no existe"],
       ["V-7", { capability: "ventas.cobrar", edits: [] }, "FALLA  Falta al menos una ruta editable (--edit)"],
+      ["V-7", { capability: "ventas.cobrar", edits: ["src/a.ts", ""] }, "FALLA  Ruta editable vacía en --edit"],
+      ["V-7", { capability: "ventas.cobrar", edits: ["  "] }, "FALLA  Ruta editable vacía en --edit"],
       ["V-7", { capability: "ventas.cobrar", edits: ["a", "b", "c"] }, "FALLA  3 rutas editables superan el máximo del perfil (2)"],
     ];
     for (const [id, options, line] of cases) {
@@ -104,6 +112,20 @@ describe("contract.herramienta.nuevo", () => {
       expect(r.lines).toEqual([line]);
       untouched(root);
     }
+  });
+
+  test("un dominio con punto pone el oráculo en una carpeta por nivel", () => {
+    const root = repo();
+    const oracle = "tests/acceptance/ventas/caja/C-1.test.ts";
+    const r = newPackage(root, "C-1", { capability: "ventas.caja.abrir", edits: ["src/ventas/caja/abrir.ts"] });
+    expect(r.ok).toBe(true);
+    expect(r.lines[1]).toBe(`  nuevo   ${oracle}`);
+    const pkg = parse(read(root, "cosa/packages/C-1.yaml"));
+    expect(pkg.domain).toBe("ventas.caja");
+    expect(pkg.read_first).toEqual(["manifests/ventas-caja.yaml", "contracts/ventas/caja/abrir.md", oracle]);
+    expect(pkg.acceptance.commands.local).toBe(`bun test ${oracle}`);
+    expect(existsSync(join(root, oracle))).toBe(true);
+    expect(parse(read(root, "cosa/checks.yaml")).checks["paquete.C-1"].paths).toEqual([oracle]);
   });
 
   test("no pisa un paquete, un oráculo ni un check existentes", () => {
@@ -130,6 +152,10 @@ describe("contract.herramienta.nuevo", () => {
     expect(ok.stdout).toContain("  nuevo   cosa/packages/V-7.yaml");
     expect(existsSync(join(root, "cosa/packages/V-7.yaml"))).toBe(true);
     expect(cli("new", "V-7", "--capability", "ventas.cobrar", "--edit", "x").status).toBe(1);
+    const empty = cli("new", "V-9", "--capability", "ventas.cobrar", "--edit");
+    expect(empty.status).toBe(1);
+    expect(empty.stdout.trim()).toBe("FALLA  Ruta editable vacía en --edit");
+    expect(existsSync(join(root, "cosa/packages/V-9.yaml"))).toBe(false);
     const usage = cli("new", "V-8");
     expect(usage.status).toBe(1);
     expect(usage.stdout.trim()).toBe("Uso: cosa new <ID> --capability <capacidad> --edit <ruta> [--edit <ruta>…]");
