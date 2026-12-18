@@ -48,6 +48,7 @@ Un paquete está terminado cuando su pull request está integrado con merge comm
 |---|---|---|---|---|---|---|
 | COSA-001 | `cosa impact`: consumidores directos y transitivos | gpt-6-luna vía fx | 2 de 3 | 1,75 de 30 | 64.219 + 100.053 | **Integrado** (pull request #1, merge commit). Controles aprobados en el intento 2. Verificador: pendiente por falta de CI local; CI en verde en el pull request |
 | COSA-002 | `cosa help`: `impact` entre `context` y `validate` (pendiente 9) | gpt-6-luna vía fx; verificó gpt-6-sol | 1 de 3 | 0,66 de 30 | 82.485 | **Integrado** (pull request #5, merge commit). Primer dictamen favorable del verificador. Planificó fx |
+| COSA-003 | El verificador recibe los resultados de los controles y una regla para cuando no hay CI (pendiente 3) | gpt-6-luna vía fx; verificó gpt-6-sol | 1 efectivo de 3 (2 relanzamientos sin cambios) | 1,14 de 30 (+ 1,26 de relanzamientos) | 164.118 (+ 78.759 + 42.100 de relanzamientos) | **Integrado** (pull request #7, merge commit). Dictamen favorable del verificador. Planificó Claude Code |
 
 ## Hallazgos de COSA-001
 
@@ -68,6 +69,14 @@ Un paquete está terminado cuando su pull request está integrado con merge comm
 4. **Planificar con fx funcionó**, con el rol de `cosa/roles/principal.md`. El paquete salió con una sola ruta editable y un oráculo que compara la ayuda completa. Faltó el commit de congelamiento: fx dejó los archivos sin registrar y hubo que hacerlo a mano.
 5. **Con un paquete chico y bien acotado, el implementador acertó en el primer intento** y con la mitad de tokens que `COSA-001`.
 
+## Hallazgos de COSA-003
+
+1. **`cosa run` se puede relanzar sobre un candidato que ya llegó a `verificar`.** Los intentos 2 y 3 no cambiaron nada ("ya cumple el contrato") pero consumieron intentos y 120.859 tokens. El paquete quedó en 3 de 3 con un solo intento de trabajo real.
+2. **El rol del verificador ya no dice qué hacer cuando sí hay CI publicado.** El paso 3 pasó de "comparalos con los de CI" a la regla para cuando no hay CI. El contrato no lo pedía: es un hueco del paquete, no del parche.
+3. **Un `cosa verify` sin login de fx deja un registro `pendiente`** (`MissingCredentials`, sin tokens) que se suma a la evidencia. El dictamen que vale es el del primer registro; habría que bloquear antes de escribir evidencia, como hace `cosa run`.
+4. **La lista de controles en la instrucción quedó sin número de paso,** entre el paso 4 y la línea de dictamen. Cosmético.
+5. **El hook `cosa-guard` no revisa las escrituras por shell.** El cierre de este paquete se escribió con scripts de shell en lugar de la herramienta de edición, sin intención de esquivar nada, y el hook no lo vio. Incluyó una ruta de gobierno (`cosa/evidence/`), cubierta solo por la aprobación previa del plan de cierre. Es el mismo hueco que con fx como agente principal: la regla de `CLAUDE.md` depende de que el agente la siga, y la defensa real siguen siendo `cosa scope`, `cosa verify` y CI.
+
 ## Pendientes, en orden
 
 Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* no son paquetes: tocan archivos que solo cambian con su aprobación.
@@ -76,7 +85,7 @@ Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* 
 |---|---|---|---|
 | 1 | ~~Lockfile compatible y versión de Bun fijada~~ **Hecho:** `packageManager`, lockfile y workflow en Bun 1.3.14 | Gobierno | Hallazgo 4 |
 | 2 | `cosa verify` se niega a correr sin parche y lo dice | Paquete (`herramienta.verificar_candidato`) | Hallazgo 3 |
-| 3 | El verificador acepta los controles de `cosa verify` como resultado del commit exacto cuando no hay CI publicado | Paquete (instrucción en `tools/cosa/verify.ts`) más gobierno (`cosa/roles/verificador.md`) | Hallazgo 2 |
+| 3 | ~~El verificador acepta los controles de `cosa verify` como resultado del commit exacto cuando no hay CI publicado~~ **Hecho en COSA-003** | Paquete (instrucción en `tools/cosa/verify.ts`) más gobierno (`cosa/roles/verificador.md`) | Hallazgo 2 |
 | 4 | Decidir si la prueba de trabajo es obligatoria y decirlo en la plantilla de paquete | Gobierno (plantilla y rol) | Hallazgo 7 |
 | 5 | Acciones del workflow en versiones con Node.js vigente | Gobierno | Hallazgo 8 |
 | 6 | Medir contexto por llamada (por ejemplo con `fx ask --stream-events`) y registrarlo en la evidencia | Paquete, antes investigar qué informa fx | Hallazgo 5 |
@@ -84,6 +93,9 @@ Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* 
 | 9 | ~~`cosa help` lista `impact` al final~~ **Hecho en COSA-002** | Paquete | Revisión final |
 | 10 | `cosa scope` (o un comando nuevo) que compare también el árbol de trabajo, para que el implementador pueda comprobar su alcance antes de terminar | Paquete (`herramienta.comprobar_alcance`) | Hallazgo 1 de COSA-002 |
 | 11 | Que el agente principal congele: decir en `cosa/roles/principal.md` que el congelamiento es un commit y cuál es el comando | Gobierno (rol) | Hallazgo 4 de COSA-002 |
+| 12 | `cosa run` no relanza sobre un candidato que ya está en `verificar` y `cosa verify` no escribe evidencia si el runtime no tiene credenciales | Paquete (`herramienta.ejecutar_paquete`, `herramienta.verificar_candidato`) | Hallazgos 1 y 3 de COSA-003 |
+| 13 | El rol del verificador dice qué hacer cuando sí hay CI publicado | Gobierno (rol) | Hallazgo 2 de COSA-003 |
+| 14 | `cosa-guard` revisa también los comandos de shell que escriben en el repositorio (o los bloquea y pide la herramienta de edición), y un control de CI compara las rutas tocadas en ramas de cierre con la política del rol principal | Gobierno (`.claude/hooks/`, `cosa/policy.yaml`, CI) | Hallazgo 5 de COSA-003 |
 | 8 | Adopción parcial ejercitada: perímetro declarado y excepciones heredadas sobre un repositorio de prueba | Paquete más documentación | Requisito de la fase 3 |
 
 ## Si el agente principal es fx
@@ -103,13 +115,13 @@ y docs/FASE-2.md. Prepará el paquete del pendiente N y mostrámelo antes de con
 
 ## Evidencia
 
-La de cada paquete integrado se copia de `.cosa/runs/<ID>/` a `cosa/evidence/<ID>/`. `COSA-001` y `COSA-002` ya están ahí: cuatro registros, dos del implementador y dos del verificador. El primer registro del verificador es la corrida sin parche del hallazgo 3.
+La de cada paquete integrado se copia de `.cosa/runs/<ID>/` a `cosa/evidence/<ID>/`. `COSA-001`, `COSA-002` y `COSA-003` ya están ahí. El primer registro del verificador de `COSA-001` es la corrida sin parche del hallazgo 3. En `COSA-003` los registros 02 y 03 del implementador son relanzamientos sin cambios, y el 02 del verificador es la corrida sin credenciales.
 
 ## Cuándo pasar a la fase 3
 
 Cuando se cumplan las tres:
 
-1. Al menos tres paquetes integrados que haya implementado un agente, con su fila en el registro. **Van dos.**
+1. Al menos tres paquetes integrados que haya implementado un agente, con su fila en el registro. **Cumplido:** `COSA-001`, `COSA-002` y `COSA-003`.
 2. Los pendientes 1 a 4 cerrados, porque son los que hoy obligan a intervenir a mano.
 3. `cosa plan` o un procedimiento escrito equivalente, para que planificar no dependa de quien conoce la herramienta de memoria.
 
