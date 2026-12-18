@@ -1,0 +1,70 @@
+package: COSA-004
+revision: 1
+attempt: 1
+role: verificador
+model: gpt-6-sol
+session: checkout limpio
+  /var/folders/0l/t85_dktn1hv9_bzpw_hh976m0000gn/T/cosa-verify-COSA-004-eT0Q7e/candidato
+base_commit: beab3d88440bd10f6a0ffa0d46629dd395dd3857
+candidate_commit: 705d6ac7f67250fc7333685a799614857ccb2ef2
+context_opened: []
+runtime:
+  name: fx
+  steps: 21
+  tool_calls: 21
+  error: null
+commands:
+  - bun
+    /var/folders/0l/t85_dktn1hv9_bzpw_hh976m0000gn/T/cosa-verify-COSA-004-eT0Q7e/congelamiento/tools/cosa/cli.ts
+    scope $COSA_PACKAGE
+  - bun
+    /var/folders/0l/t85_dktn1hv9_bzpw_hh976m0000gn/T/cosa-verify-COSA-004-eT0Q7e/congelamiento/tools/cosa/cli.ts
+    validate
+  - bun test tests/acceptance/herramienta/verify-sin-parche.test.ts
+  - bun test
+  - bun
+    /var/folders/0l/t85_dktn1hv9_bzpw_hh976m0000gn/T/cosa-verify-COSA-004-eT0Q7e/congelamiento/tools/cosa/cli.ts
+    secrets
+environment: bun 1.3.14 · darwin-arm64
+controls:
+  scope:
+    result: aprobado
+  manifests:
+    result: aprobado
+  contract.herramienta.verificar.sin_parche:
+    result: aprobado
+  regression:
+    result: aprobado
+  security:
+    result: aprobado
+verified_scope: Controles scope, manifests,
+  contract.herramienta.verificar.sin_parche, regression, security con la
+  herramienta de 3cdcfeadcf y revisión del parche por agente
+verdict: favorable
+duration_minutes: 1.4
+tokens:
+  input: 138684
+  output: 1755
+cost_usd: null
+limits_reached: []
+next_decision: integrar
+summary: >-
+  Verifiqué el commit 705d6ac7f67250fc7333685a799614857ccb2ef2 sin modificar
+  archivos. Leí el índice, el rol, el paquete, el manifiesto, el contrato, el
+  parche, el punto de entrada y sus pruebas. Las pruebas llaman a verify
+  directamente; la CLI también lo usa.
+
+
+  El corte sin parche ocurre antes de crear checkouts, ejecutar controles o
+  escribir evidencia. La prueba directa por CLI con --head al congelamiento
+  devolvió el mensaje textual y código 2; no apareció evidencia de COSA-004. Las
+  regresiones cubren el flujo con parche, el control fallido sin consulta al
+  agente y las salidas previas. No encontré un supuesto material sin cubrir.
+
+
+  bun run cosa scope COSA-004 --head 705d6ac7f67250fc7333685a799614857ccb2ef2,
+  bun run cosa validate, bun run cosa secrets, el comando CI del paquete y bun
+  test: aprobados, código 0; bun test: 85 aprobadas, 0 fallidas.
+
+
+  DICTAMEN: favorable
