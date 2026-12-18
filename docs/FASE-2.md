@@ -3,8 +3,35 @@
 ## Dónde estamos
 
 - **Fase 1 (cerrada):** especificación v0.1, semilla con tres dominios de ejemplo, herramienta `cosa`, licencias, repositorio público.
-- **Fase 2 (en curso):** la herramienta es un dominio más y se cambia con paquetes que implementa un agente económico (`cosa run` con fx) y verifica otra sesión (`cosa verify`).
-- **Fase 3 (todavía no):** aplicar COSA a un proyecto real.
+- **Fase 2 (condiciones cumplidas):** la herramienta es un dominio más y se cambia con paquetes que implementa un agente económico (`cosa run` con fx) y verifica otra sesión (`cosa verify`).
+- **Fase 3 (siguiente):** aplicar COSA a un proyecto real.
+
+## Resumen de la fase
+
+**Resultado.** Un modelo económico puede completar paquetes de COSA sin que nadie toque su parche. Cuatro paquetes integrados, los cuatro implementados por gpt-6-luna vía fx y ninguno corregido a mano. Los tres últimos recibieron dictamen favorable de otro modelo (gpt-6-sol).
+
+| Paquete | Intentos útiles | Tokens del implementador | Intervención humana |
+|---|---|---|---|
+| `COSA-001` | 2 de 3 (el 1 cortado por `ModelError`) | 164.272 | Ninguna en el parche; el verificador quedó pendiente por falta de CI |
+| `COSA-002` | 1 de 3 | 82.485 | Commit de congelamiento hecho a mano (planificó fx) |
+| `COSA-003` | 1 de 3 (+ 2 relanzamientos sin cambios) | 164.118 | Relanzamientos innecesarios |
+| `COSA-004` | 1 de 3 | 66.636 | Dar acceso al modelo en fx; corridas lanzadas por CLI |
+
+**Lo que más pesó.** El tamaño del paquete, no el modelo: con una sola ruta editable, un mensaje textual en el contrato y un oráculo de tres casos, el implementador acertó en el primer intento (`COSA-002`, `COSA-004`). Planificar es el costo mayor y todavía no se mide.
+
+**Qué cambió en la herramienta.** `cosa impact` (`COSA-001`); su lugar en la ayuda (`COSA-002`); el verificador recibe los resultados de los controles y una regla para cuando no hay CI (`COSA-003`); `cosa verify` se niega a verificar sin parche (`COSA-004`).
+
+**Qué cambió en el método.** Bun y lockfile fijados; la prueba de trabajo es opcional pero se declara (`work_test`); evidencia versionada en `cosa/evidence/`; procedimiento escrito en [PLANIFICAR.md](PLANIFICAR.md).
+
+**Lo que falla todavía.** Los controles del agente principal dependen del agente: `cosa-guard` no ve las escrituras por shell ni las ediciones desde un worktree (pendiente 14). `cosa run` y `cosa verify` se pueden lanzar en estados que gastan presupuesto o ensucian la evidencia (pendientes 12 y 15). El implementador no puede comprobar su alcance antes de terminar (pendiente 10).
+
+**Qué pasa a la v0.2** (además de [DECISIONES.md](DECISIONES.md)):
+
+1. El control de alcance del rol que planifica se aplica en el repositorio (CI y protección de rama), no solo en el agente.
+2. Sin CI publicado, el resultado de los controles de la verificación independiente vale como el de CI para el commit exacto.
+3. Verificar exige un candidato distinto del congelamiento.
+4. El paquete declara si exige prueba de trabajo.
+5. La especificación incluye o referencia un procedimiento de planificación, porque es la parte que decide si la corrida sale bien.
 
 ## Objetivo de la fase
 
@@ -85,6 +112,10 @@ Un paquete está terminado cuando su pull request está integrado con merge comm
 3. **El implementador sigue sin poder comprobar su alcance antes de terminar:** `cosa scope` le respondió "sin parche" porque no puede commitear. Repite el hallazgo 1 de `COSA-002` (pendiente 10).
 4. **Con una sola ruta y un oráculo de tres casos, el contexto estimado fue de unos 5.600 tokens**, la mitad del límite del perfil.
 
+## Hallazgos fuera de paquetes
+
+1. **`cosa-guard` no protege las ediciones hechas desde un worktree.** El hook resuelve cada ruta contra `CLAUDE_PROJECT_DIR`, la carpeta principal (`.claude/hooks/cosa-guard.ts`, líneas 12 y 72). Desde `.claude/worktrees/<nombre>/`, una edición a `cosa/roles/` o a `tools/cosa/` se ve como una ruta bajo `.claude/worktrees/…` y no como lo que es. Los cierres de `COSA-003` y `COSA-004`, el congelamiento de `COSA-004` y el cambio de gobierno del pendiente 4 se escribieron desde un worktree: las ediciones de gobierno no pidieron aprobación una por una, y nada habría frenado una edición a rutas del implementador. No hubo ninguna, y `cosa scope` y CI siguieron comparando revisiones, pero la regla dependió del agente. `docs/PLANIFICAR.md` pide por ahora no planificar desde un worktree.
+
 ## Pendientes, en orden
 
 Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* no son paquetes: tocan archivos que solo cambian con su aprobación.
@@ -103,7 +134,7 @@ Cada uno se acuerda con Edu antes de planificarlo. Los marcados como *gobierno* 
 | 11 | Que el agente principal congele: decir en `cosa/roles/principal.md` que el congelamiento es un commit y cuál es el comando | Gobierno (rol) | Hallazgo 4 de COSA-002 |
 | 12 | `cosa run` no relanza sobre un candidato que ya está en `verificar` y `cosa verify` no escribe evidencia si el runtime no tiene credenciales | Paquete (`herramienta.ejecutar_paquete`, `herramienta.verificar_candidato`) | Hallazgos 1 y 3 de COSA-003 |
 | 13 | El rol del verificador dice qué hacer cuando sí hay CI publicado | Gobierno (rol) | Hallazgo 2 de COSA-003 |
-| 14 | `cosa-guard` revisa también los comandos de shell que escriben en el repositorio (o los bloquea y pide la herramienta de edición), y un control de CI compara las rutas tocadas en ramas de cierre con la política del rol principal | Gobierno (`.claude/hooks/`, `cosa/policy.yaml`, CI) | Hallazgo 5 de COSA-003 |
+| 14 | `cosa-guard` resuelve cada ruta contra la raíz git del propio archivo (así funciona en worktrees) y revisa también los comandos de shell que escriben en el repositorio (o los bloquea y pide la herramienta de edición). Un control de CI clasifica cada pull request por su rama y rechaza rutas fuera de lo permitido: `cosa/<ID>` solo congelamiento y `write_allowlist`; cierres y documentación solo rutas libres del principal; gobierno solo con aprobación explícita | Gobierno (`.claude/hooks/`, `cosa/policy.yaml`, CI) | Hallazgo 5 de COSA-003 y hallazgo 1 fuera de paquetes |
 | 15 | El runner de fx lee el motivo de falla también de `output` cuando `error` viene vacío, para que `cosa run` y `cosa verify` no digan "error desconocido" | Paquete (`tools/cosa/runner.ts`) | Hallazgo 2 de COSA-004 |
 | 8 | Adopción parcial ejercitada: perímetro declarado y excepciones heredadas sobre un repositorio de prueba | Paquete más documentación | Requisito de la fase 3 |
 
