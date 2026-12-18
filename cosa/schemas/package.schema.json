@@ -18,6 +18,17 @@
     "read_first": { "type": "array", "minItems": 1, "items": { "type": "string" } },
     "write_allowlist": { "type": "array", "minItems": 1, "items": { "type": "string" } },
     "out_of_scope": { "type": "array", "items": { "type": "string" } },
+    "work_test": {
+      "description": "Prueba de trabajo del implementador. Opcional, pero cada paquete nuevo la declara: required true exige escribirla en path (que debe estar en write_allowlist); required false dice que alcanza con el oráculo.",
+      "type": "object",
+      "required": ["required"],
+      "additionalProperties": false,
+      "properties": {
+        "required": { "type": "boolean" },
+        "path": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
     "reuse": {
       "type": "object",
       "required": ["decision", "searched", "candidates"],

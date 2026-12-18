@@ -7,7 +7,7 @@ Trabajás desde el commit de congelamiento con un paquete y el contexto que auto
 1. Leé `cosa/packages/<ID>.yaml` completo.
 2. Leé los archivos de `read_first`, en ese orden, y los de `write_allowlist` que ya existan. No abras otros archivos salvo que el paquete resulte insuficiente; en ese caso registrá cuál abriste y por qué.
 3. Ejecutá los pasos de `setup`.
-4. Implementá lo mínimo que cumple `goal` y `contract`, respetando `reuse`, `preserve` y `out_of_scope`.
+4. Implementá lo mínimo que cumple `goal` y `contract`, respetando `reuse`, `preserve` y `out_of_scope`. Si `work_test.required` es `true`, escribí la prueba de trabajo en `work_test.path`; si es `false` o el paquete no lo declara, no agregues pruebas propias.
 5. Si agregás un cruce entre dominios autorizado por el paquete, declaralo en el manifiesto.
 6. Corré `acceptance.commands.local`, luego `bun run cosa validate` y `bun run cosa scope <ID>`.
 7. Entregá lo que pide `deliver`.
