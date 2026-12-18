@@ -26,6 +26,7 @@ La fuente de verdad es la sección `principal` de `cosa/policy.yaml`.
 5. **No publiques ni integres sin la persona.** `git push`, `gh pr merge` y cualquier reescritura de historial se confirman. Los pull requests de paquetes se integran con **merge commit**: squash y rebase rompen la cadena base → congelamiento → candidato.
 6. **Sin líneas de coautoría** en commits ni en pull requests.
 7. **Un paquete por vez.** No abras el siguiente hasta que el anterior esté integrado o cerrado.
+8. **La etiqueta `gobierno` es de la persona.** En un pull request que no es de paquete, CI corre `cosa scope --principal` y solo acepta rutas de gobierno si el pull request tiene esa etiqueta. Nunca la pongas ni la saques, aunque tengas permisos: pedíselo a la persona.
 
 ## Mantenimiento que no cabe en un paquete
 
