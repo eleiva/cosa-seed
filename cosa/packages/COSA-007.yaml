@@ -12,9 +12,14 @@
 # dominios con punto (cada punto pasa a "/"); el oráculo suma ambos casos. La base es el
 # candidato de la revisión 1: el implementador corrige sobre ese código, y la cadena
 # base → congelamiento 1 → candidato 1 → congelamiento 2 → candidato 2 queda en la rama.
+#
+# Revisión 3, aprobada por Edu: dictamen desfavorable a la revisión 2 (candidato be0b4c7).
+# `--edit --edit src/a.ts` crea write_allowlist: [--edit], porque la CLI toma siempre el
+# argumento siguiente como valor. La revisión 2 describía un caso y no la regla; esta fija
+# la regla: un valor que falta o empieza con -- no se consume. Base: el candidato de r2.
 id: COSA-007
-revision: 2
-base_commit: b0400c810097059600e9c8a53c63d20612b56242
+revision: 3
+base_commit: be0b4c7b613060b05ed965102651645002f94f9b
 goal: Que cosa new <ID> --capability <capacidad> --edit <ruta> arme el borrador de paquete, el esqueleto del oráculo y la entrada de checks con los valores mecánicos exactos del contrato
 domain: herramienta
 capability: herramienta.crear_paquete
@@ -24,7 +29,6 @@ read_first:
   - tests/acceptance/herramienta/new.test.ts
   - tests/acceptance/herramienta/impact-help.test.ts
 write_allowlist:
-  - tools/cosa/new.ts
   - tools/cosa/cli.ts
 work_test:
   required: false
@@ -34,6 +38,8 @@ out_of_scope:
   - rechazar marcadores <…> en cosa validate
   - completar reuse.searched con cosa find
   - tools/cosa/model.ts, tools/cosa/vcs.ts y los demás comandos
+  - cambiar cómo leen sus opciones scope, run y verify; la regla de valores con -- aplica a cosa new
+  - tools/cosa/new.ts, que ya rechaza rutas vacías desde la revisión 2
 reuse:
   decision: crear
   searched:
@@ -60,7 +66,8 @@ preserve:
   - Usa el control de versiones solo a través de la interfaz Vcs
 allowed_operations:
   - leer los archivos de read_first y de write_allowlist, y tools/cosa/model.ts y tools/cosa/vcs.ts
-  - editar tools/cosa/new.ts y tools/cosa/cli.ts (la capacidad ya está registrada en el manifiesto desde la revisión 1)
+  - leer tools/cosa/new.ts sin editarlo
+  - editar tools/cosa/cli.ts
   - ejecutar los comandos de acceptance.commands
 acceptance:
   oracle:
@@ -69,6 +76,8 @@ acceptance:
     - {situación: entrada válida, resultado: "tres archivos con los valores mecánicos exactos y cuatro líneas"}
     - {situación: id inválido, capacidad inexistente, sin rutas, ruta vacía o demasiadas, resultado: "FALLA exacta y nada escrito"}
     - {situación: --edit sin valor en la CLI, resultado: "FALLA  Ruta editable vacía en --edit, código 1 y nada escrito"}
+    - {situación: "--edit seguido de otra opción (--edit --edit x, --edit --capability C)", resultado: "FALLA  Ruta editable vacía en --edit, código 1 y nada escrito"}
+    - {situación: "--capability sin valor o seguido de otra opción", resultado: "uso, código 1 y nada escrito"}
     - {situación: dominio con punto (ventas.caja), resultado: "oráculo en tests/acceptance/ventas/caja/"}
     - {situación: paquete, oráculo o check existentes, resultado: "FALLA exacta y nada pisado"}
     - {situación: CLI, resultado: "0 al crear, 1 al fallar, uso sin --capability"}

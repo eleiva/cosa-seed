@@ -57,7 +57,18 @@ Las condiciones se evalúan en el orden de la tabla.
 
 ## CLI
 
-`cosa new` sale con 0 si `ok` y con 1 si no. Sin `<ID>` o sin `--capability`, imprime `Uso: cosa new <ID> --capability <capacidad> --edit <ruta> [--edit <ruta>…]` y sale con 1. La ayuda (`cosa help`) incluye la línea de `new` después de `impact`.
+`cosa new` sale con 0 si `ok` y con 1 si no.
+
+**Valores de opción.** El valor de `--capability` o de `--edit` es el argumento que sigue a la opción, salvo que falte o empiece con `--`: en ese caso la opción no tiene valor y **el argumento siguiente no se consume**, sino que se interpreta por sí mismo. Una aparición de `--edit` sin valor cuenta como ruta vacía, así que la salida es `FALLA  Ruta editable vacía en --edit` con código 1, sin escribir nada. `--capability` sin valor cuenta como ausente. Por ejemplo:
+
+| Argumentos después de `new V-7` | Resultado |
+|---|---|
+| `--capability C --edit --edit src/a.ts` | `FALLA  Ruta editable vacía en --edit` |
+| `--capability C --edit --capability C` | `FALLA  Ruta editable vacía en --edit` |
+| `--capability C --edit` | `FALLA  Ruta editable vacía en --edit` |
+| `--capability --edit src/a.ts` | Uso, código 1 |
+
+Sin `<ID>` o sin `--capability`, imprime `Uso: cosa new <ID> --capability <capacidad> --edit <ruta> [--edit <ruta>…]` y sale con 1. La ayuda (`cosa help`) incluye la línea de `new` después de `impact`.
 
 ## Efectos y permisos
 

@@ -156,6 +156,24 @@ describe("contract.herramienta.nuevo", () => {
     expect(empty.status).toBe(1);
     expect(empty.stdout.trim()).toBe("FALLA  Ruta editable vacía en --edit");
     expect(existsSync(join(root, "cosa/packages/V-9.yaml"))).toBe(false);
+
+    // Revisión 3: una opción sin valor no consume el argumento siguiente si empieza con --.
+    const USAGE = "Uso: cosa new <ID> --capability <capacidad> --edit <ruta> [--edit <ruta>…]";
+    const cases: [string[], string][] = [
+      [["--capability", "ventas.cobrar", "--edit", "--edit", "src/a.ts"], "FALLA  Ruta editable vacía en --edit"],
+      [["--edit", "--edit", "src/a.ts", "--capability", "ventas.cobrar"], "FALLA  Ruta editable vacía en --edit"],
+      [["--capability", "ventas.cobrar", "--edit", "--capability", "ventas.cobrar"], "FALLA  Ruta editable vacía en --edit"],
+      [["--edit", "src/a.ts", "--capability", "ventas.cobrar", "--edit"], "FALLA  Ruta editable vacía en --edit"],
+      [["--capability", "--edit", "src/a.ts"], USAGE],
+      [["--edit", "src/a.ts", "--capability"], USAGE],
+    ];
+    for (const [rest, line] of cases) {
+      const r = cli("new", "V-10", ...rest);
+      expect(r.status).toBe(1);
+      expect(r.stdout.trim()).toBe(line);
+      expect(existsSync(join(root, "cosa/packages/V-10.yaml"))).toBe(false);
+      expect(existsSync(join(root, "tests/acceptance/ventas/V-10.test.ts"))).toBe(false);
+    }
     const usage = cli("new", "V-8");
     expect(usage.status).toBe(1);
     expect(usage.stdout.trim()).toBe("Uso: cosa new <ID> --capability <capacidad> --edit <ruta> [--edit <ruta>…]");
