@@ -16,6 +16,7 @@ export function newPackage(root: string, id: string, options: { capability: stri
   const found = capabilityIndex(manifests).get(options.capability);
   if (!found) return fail(`FALLA  La capacidad ${options.capability} no existe`);
   if (!options.edits.length) return fail("FALLA  Falta al menos una ruta editable (--edit)");
+  if (options.edits.some((edit) => !edit.trim())) return fail("FALLA  Ruta editable vacía en --edit");
   const profile = readYaml<{ profiles: { economico: Profile } }>(root, "cosa/budgets.yaml").profiles.economico;
   if (options.edits.length > profile.editable_paths_max) return fail(`FALLA  ${options.edits.length} rutas editables superan el máximo del perfil (${profile.editable_paths_max})`);
 
