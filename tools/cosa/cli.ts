@@ -2,7 +2,7 @@
 import { context, find, tree } from "./discover";
 import { impact } from "./impact";
 import type { Result } from "./model";
-import { scope } from "./scope";
+import { scope, scopePrincipal } from "./scope";
 import { run } from "./run";
 import { secrets } from "./secrets";
 import { verify } from "./verify";
@@ -48,8 +48,15 @@ switch (cmd) {
   case "context": finish(args[0] ? context(root, args[0]) : { ok: false, lines: ["Uso: cosa context <paquete|capacidad>"] });
   case "secrets": finish(secrets(root));
   case "scope": {
+    const principal = flag("--principal");
+    const base = option("--base");
     const head = option("--head");
-    finish(scope(root, args[0], head));
+    const governanceApproved = flag("--gobierno-aprobado");
+    finish(principal
+      ? (base
+        ? scopePrincipal(root, base, head, { governanceApproved })
+        : { ok: false, lines: ["Uso: cosa scope --principal --base <ref> [--head <ref>] [--gobierno-aprobado]"] })
+      : scope(root, args[0], head));
   }
   case "run": {
     const model = option("--model");
