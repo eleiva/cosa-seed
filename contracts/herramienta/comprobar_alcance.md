@@ -27,6 +27,7 @@ Identificador de un paquete de `cosa/packages/`, la revisión candidata (por def
 Para las ramas que no son de un paquete (cierres, documentación, gobierno). **Punto de entrada:** `tools/cosa/scope.ts` → `scopePrincipal(root, base, head?, opciones?)` con `opciones = { governanceApproved?, vcs? }` · **CLI:** `cosa scope --principal --base <ref> [--head <ref>] [--gobierno-aprobado]`.
 
 - Clasifica cada ruta que difiere entre `base` y `head` con la sección `principal` de `cosa/policy.yaml`, en este orden: si coincide con `principal.write` es libre; si no, si coincide con `principal.ask` es de gobierno; si no, es del implementador.
+- La política se lee de `cosa/policy.yaml` **tal como está en la revisión `base`**, con `Vcs.readAt`, nunca del árbol de trabajo ni de `head`. Así una rama no puede ampliar las reglas que la controlan. Si la base no tiene ese archivo o le falta `principal.write` o `principal.ask`: `ok` falso y la única línea es `FALLA  La revisión <base> no tiene la sección principal de cosa/policy.yaml`.
 - Una línea por ruta, con formato exacto:
   - libre: `  ok   <ruta>`
   - gobierno con `governanceApproved`: `  gob  <ruta>`
