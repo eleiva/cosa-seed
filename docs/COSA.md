@@ -237,7 +237,7 @@ COSA hace afirmaciones fuertes y conviene ser claro sobre cuáles tienen respald
 
 - La herramienta detecta lo que dice detectar: cruces no declarados, accesos a archivos internos, ciclos, parches fuera de alcance, intentos de tocar pruebas protegidas. Hay pruebas automáticas para cada caso.
 - Un parche que anula su propio control de alcance es rechazado igual por la verificación.
-- El flujo completo funciona con agentes reales. `COSA-001` lo implementó GPT-6 Luna a través de fx en dos intentos y menos de dos minutos. `COSA-002` lo planificó fx, lo implementó Luna en un intento y lo verificó GPT-6 Sol con dictamen favorable. `COSA-003` le dio al verificador los resultados de los controles y una regla para cuando no hay CI; Luna lo implementó en un intento y Sol lo aprobó.
+- El flujo completo funciona con agentes reales. `COSA-001` lo implementó GPT-6 Luna a través de fx en dos intentos y menos de dos minutos. `COSA-002` lo planificó fx, lo implementó Luna en un intento y lo verificó GPT-6 Sol con dictamen favorable. `COSA-003` le dio al verificador los resultados de los controles y una regla para cuando no hay CI; Luna lo implementó en un intento y Sol lo aprobó. `COSA-004` hizo que `cosa verify` se niegue a verificar sin parche; Luna lo implementó en un intento, Sol lo aprobó y las corridas se lanzaron por línea de comandos, sin agente principal.
 
 **Todavía es hipótesis**
 
